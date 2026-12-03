@@ -9,7 +9,8 @@ import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-cont
 
 import { ThemedText } from "@/components/ThemedText";
 import { useAuth } from "@/context/AuthContext";
-import { reconcileToday } from "@/lib/streak";
+import { computeStreak, reconcileToday } from "@/lib/streak";
+import { refreshWidgets } from "@/lib/widget";
 import { syncStreaks } from "@/lib/sync";
 import ThemeContext from "@/context/ThemeContext";
 import { localDateString } from "@/lib/date";
@@ -250,25 +251,7 @@ const Home = () => {
                 // ignore — defaults already false
             }
 
-            // Calculate streak by walking local calendar dates backward from today.
-            // Break at the first missing or incomplete day; today is allowed to be partial.
-            const recordsByDate = new Map(allRecords.map(r => [r.date, r]));
-            let currentStreak = 0;
-            for (let i = 0; i < 365; i++) {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                const dateStr = localDateString(d);
-                const rec = recordsByDate.get(dateStr);
-                const complete = rec && rec.morning && rec.evening;
-                if (complete) {
-                    currentStreak++;
-                } else if (dateStr === today) {
-                    continue;
-                } else {
-                    break;
-                }
-            }
-            setStreak(currentStreak);
+            setStreak(computeStreak(allRecords));
 
             // Build last 7 days data (all in local time)
             const last7Days = [];
@@ -292,7 +275,10 @@ const Home = () => {
             }
             
             setWeekData(last7Days);
-            
+
+            // Launch, focus, foreground and post-sync all land here.
+            refreshWidgets(db);
+
             // Log success to confirm data loaded (helps during development)
             if (retryCount > 0) {
                 console.log(`✅ Data loaded successfully after ${retryCount} retry(ies)`);

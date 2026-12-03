@@ -111,3 +111,32 @@ export async function reconcileToday(db: SQLiteDatabase): Promise<boolean> {
     const e = await recordCompletionIfDone(db, "evening", TOTALS.evening, progress);
     return m || e;
 }
+
+export type StreakRow = { date: string; morning: number | boolean; evening: number | boolean };
+
+/**
+ * Current streak: consecutive local days (walking back from today) where both
+ * morning and evening were completed. Today may still be partial without
+ * breaking the streak. Shared by the home screen and the home screen widgets.
+ */
+export function computeStreak(rows: StreakRow[], now: Date = new Date()): number {
+    const byDate = new Map(rows.map((r) => [r.date, r]));
+    const today = localDateString(now);
+    let streak = 0;
+    for (let i = 0; i < 365; i++) {
+        const d = new Date(now);
+        d.setDate(d.getDate() - i);
+        const key = localDateString(d);
+        const rec = byDate.get(key);
+        if (rec && rec.morning && rec.evening) {
+            streak++;
+        } else if (key === today) {
+            continue;
+        } else {
+            break;
+        }
+    }
+    return streak;
+}
+
+export const ADKAR_TOTALS = TOTALS;

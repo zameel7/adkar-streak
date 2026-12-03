@@ -13,6 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import React, { Component, Suspense, useContext, useEffect } from "react";
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import "react-native-reanimated";
+import WidgetSync from "@/components/WidgetSync";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -322,6 +323,7 @@ const AuthenticatedApp = () => {
                 onInit={insertMissingDays}
             >
                 <ThemeProvider>
+                    <WidgetSync />
                     <AppStack />
                 </ThemeProvider>
             </SQLiteProvider>

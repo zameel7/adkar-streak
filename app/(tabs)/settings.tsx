@@ -1,10 +1,13 @@
 import { ThemedText } from "@/components/ThemedText";
 import ThemeContext from "@/context/ThemeContext";
 import { schedulePushNotification } from "@/lib/notifications";
+import { refreshWidgets } from "@/lib/widget";
+import { canPinWidgets, requestPinWidget, type WidgetKind } from "@/modules/adkar-widget";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useRouter } from "expo-router";
+import { useSQLiteContext } from "expo-sqlite";
 import React, { useContext, useEffect, useState } from "react";
 import { Alert, Modal, Platform, ScrollView, Share, StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,6 +21,17 @@ const Settings = () => {
   const { theme, toggleTheme } = useContext(ThemeContext);
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const db = useSQLiteContext();
+  const showWidgets = Platform.OS === "android" && canPinWidgets();
+
+  const addWidget = (kind: WidgetKind) => {
+    if (!requestPinWidget(kind)) {
+      Alert.alert(
+        "Add from your home screen",
+        "Long-press an empty spot on your home screen, tap Widgets, and find Adkar Champ."
+      );
+    }
+  };
 
   const storeData = async (key: string, value: string) => {
     try {
@@ -30,6 +44,7 @@ const Settings = () => {
   const handleSubmitTime = async () => {
     await storeData("morningTime", morningTime.toISOString());
     await storeData("eveningTime", eveningTime.toISOString());
+    refreshWidgets(db);
     try {
       await schedulePushNotification();
     } catch (e) {
@@ -230,6 +245,27 @@ const Settings = () => {
           </>
         )}
 
+        {showWidgets && (
+          <>
+            <SectionLabel muted={muted} top>Home screen widgets</SectionLabel>
+            {WIDGETS.map((w, i) => (
+              <Row
+                key={w.kind}
+                icon={w.icon}
+                label={w.label}
+                textColor={text}
+                accent={accent}
+                onPress={() => addWidget(w.kind)}
+                trailing={
+                  <ThemedText style={{ fontSize: 15, color: accent, fontWeight: '600' }}>Add</ThemedText>
+                }
+                divider={i < WIDGETS.length - 1}
+                hairline={hairline}
+              />
+            ))}
+          </>
+        )}
+
         <SectionLabel muted={muted} top>Share</SectionLabel>
         <Row
           icon="share-social"
@@ -244,6 +280,13 @@ const Settings = () => {
     </View>
   );
 };
+
+const WIDGETS: { kind: WidgetKind; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { kind: "now", label: "Today's adkar (2×2)", icon: "sunny" },
+  { kind: "week", label: "Streak and week (4×2)", icon: "flame" },
+  { kind: "dhikr", label: "Dhikr of the moment (4×1)", icon: "book" },
+  { kind: "tasbih", label: "Tasbih counter (2×2)", icon: "ellipse-outline" },
+];
 
 type SectionLabelProps = { children: React.ReactNode; muted: string; top?: boolean };
 const SectionLabel: React.FC<SectionLabelProps> = ({ children, muted, top }) => (

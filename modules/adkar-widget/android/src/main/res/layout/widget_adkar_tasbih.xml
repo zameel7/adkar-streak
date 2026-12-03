@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tasbih counter (2x2): tap anywhere to count; reset and target change have their own taps. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tasbih_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/adkar_widget_bg_light"
+    android:contentDescription="Tasbih counter. Tap to count."
+    android:padding="10dp">
+
+    <ImageView
+        android:id="@+id/tasbih_ring"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="28dp"
+        android:layout_marginBottom="22dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tasbih_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:text="0"
+            android:textColor="#11181C"
+            android:textSize="32sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tasbih_sub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="of 33"
+            android:textColor="#687076"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tasbih_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:padding="4dp"
+        android:text="Tasbih"
+        android:textColor="#687076"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tasbih_reset"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:minWidth="44dp"
+        android:gravity="center"
+        android:padding="4dp"
+        android:text="Reset"
+        android:textColor="#2196F3"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tasbih_target"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:minWidth="44dp"
+        android:gravity="center"
+        android:padding="4dp"
+        android:text="33"
+        android:textColor="#2196F3"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+</FrameLayout>

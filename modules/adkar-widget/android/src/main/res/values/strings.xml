@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adkar_widget_now_label">Today\'s adkar</string>
+    <string name="adkar_widget_now_desc">The adkar due now, your progress and your streak.</string>
+    <string name="adkar_widget_week_label">Streak and week</string>
+    <string name="adkar_widget_week_desc">Your streak, the Hijri date and the last 7 days.</string>
+    <string name="adkar_widget_dhikr_label">Dhikr of the moment</string>
+    <string name="adkar_widget_dhikr_desc">A short dhikr in Arabic with its meaning, changing through the day.</string>
+    <string name="adkar_widget_tasbih_label">Tasbih counter</string>
+    <string name="adkar_widget_tasbih_desc">Tap to count dhikr without opening the app.</string>
+</resources>

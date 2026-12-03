@@ -1,4 +1,5 @@
 import { recordCompletionIfDone, setItemRead, type AdkarType } from '@/lib/streak';
+import { refreshWidgets } from '@/lib/widget';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
 import { Dimensions } from 'react-native';
@@ -112,6 +113,7 @@ export const useAdkarLogic = (
                 setRefreshTrigger(prev => prev + 1);
                 const newlyCompleted = await recordCompletionIfDone(db, type, adkars.length, progress);
                 if (newlyCompleted) onStreakUpdated?.();
+                refreshWidgets(db);
             } catch (error) {
                 console.error(`Error auto-marking ${type} as read`, error);
             }

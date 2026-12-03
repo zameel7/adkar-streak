@@ -1,5 +1,6 @@
 import ThemeContext from "@/context/ThemeContext";
 import { getTodayProgress, recordCompletionIfDone, setItemRead, type AdkarType } from "@/lib/streak";
+import { refreshWidgets } from "@/lib/widget";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSQLiteContext } from "expo-sqlite";
@@ -85,6 +86,7 @@ const AdkarCard = ({
 
             const newlyCompleted = await recordCompletionIfDone(db, type, total, progress);
             if (newlyCompleted) onStreakUpdated?.();
+            refreshWidgets(db);
         } catch (error) {
             console.error('Error in handleMarkRead', error);
         }

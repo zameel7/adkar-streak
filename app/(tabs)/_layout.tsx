@@ -1,9 +1,11 @@
+import { useLayout } from '@/lib/layout';
 import { BlurView } from "expo-blur";
 import { Tabs } from "expo-router";
 import React, { useContext } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SideBar } from "@/components/navigation/SideBar";
 import { TabBarIcon } from "@/components/navigation/TabBarIcon";
 import ThemeContext from "@/context/ThemeContext";
 
@@ -13,9 +15,12 @@ const TabLayout = () => {
   const { theme } = useContext(ThemeContext);
   const insets = useSafeAreaInsets();
   const isDark = theme === 'dark';
+  const { isWide } = useLayout();
 
   return (
     <Tabs
+      // Tablets navigate from the side; undefined keeps the bottom bar below.
+      tabBar={isWide ? (props) => <SideBar {...props} /> : undefined}
       // The pill already sits above the home indicator; stop the tab bar from
       // adding the bottom inset again, which pushes items off-centre.
       safeAreaInsets={{ bottom: 0 }}
@@ -23,6 +28,7 @@ const TabLayout = () => {
         tabBarActiveTintColor: "#2196F3",
         tabBarInactiveTintColor: isDark ? "rgba(255, 255, 255, 0.6)" : "rgba(0, 0, 0, 0.6)",
         headerShown: false,
+        tabBarPosition: isWide ? 'left' : 'bottom',
         // Floating glass pill: 90% width, detached from the screen edges.
         tabBarStyle: {
           position: 'absolute',

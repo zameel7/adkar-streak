@@ -1,4 +1,5 @@
 import { ThemedText } from '@/components/ThemedText'
+import { useLayout } from '@/lib/layout'
 import { useAuth } from '@/context/AuthContext'
 import ThemeContext from '@/context/ThemeContext'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -12,6 +13,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StatusBar,
   StyleSheet,
   TextInput,
@@ -28,6 +30,9 @@ export default function AuthScreen() {
 
   const { signIn, signUp, resetPassword, loading, session } = useAuth()
   const { theme } = useContext(ThemeContext)
+  const { width, isLandscape } = useLayout()
+  // Landscape tablets: branding on the left, the form on the right.
+  const split = isLandscape && width >= 1000
   const navigation = useNavigation()
 
   // /auth is only meant to be opened on demand from Profile → Sign in. If the
@@ -116,6 +121,31 @@ export default function AuthScreen() {
     }
   }
 
+  const brand = (
+    <View style={styles.header}>
+      <Image
+        source={theme === 'dark' ? require('@/assets/images/icon-dark.png') : require('@/assets/images/icon.png')}
+        style={styles.logo}
+        resizeMode="contain"
+      />
+      <ThemedText style={styles.title}>Adkar Champ</ThemedText>
+      <ThemedText style={styles.subtitle}>
+        Track your daily Islamic remembrances
+      </ThemedText>
+    </View>
+  )
+
+  const quote = (
+    <View style={styles.quote}>
+      <ThemedText style={styles.quoteText}>
+        &ldquo;Remember Allah often and He will remember you&rdquo;
+      </ThemedText>
+      <ThemedText style={styles.quoteAuthor}>
+        - Hadith
+      </ThemedText>
+    </View>
+  )
+
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <StatusBar
@@ -125,25 +155,24 @@ export default function AuthScreen() {
       />
       <LinearGradient
         colors={theme === 'dark' ? ['#1a1a2e', '#16213e'] : ['#ffffff', '#f8f9fa']}
-        style={styles.container}
+        style={[styles.container, split && { flexDirection: 'row' }]}
       >
+        {split && (
+          <View style={[styles.brandPane, { backgroundColor: theme === 'dark' ? 'rgba(33,150,243,0.10)' : '#e8f3fd' }]}>
+            {brand}
+            {quote}
+          </View>
+        )}
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardView}
         >
-          <View style={styles.content}>
-            {/* Header */}
-            <View style={styles.header}>
-              <Image
-                source={theme === 'dark' ? require('@/assets/images/icon-dark.png') : require('@/assets/images/icon.png')}
-                style={styles.logo}
-                resizeMode="contain"
-              />
-              <ThemedText style={styles.title}>Adkar Champ</ThemedText>
-              <ThemedText style={styles.subtitle}>
-                Track your daily Islamic remembrances
-              </ThemedText>
-            </View>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {!split && brand}
 
             {/* Form */}
             <View style={styles.form}>
@@ -262,16 +291,8 @@ export default function AuthScreen() {
               </View>
             </View>
 
-            {/* Islamic Quote */}
-            <View style={styles.quote}>
-              <ThemedText style={styles.quoteText}>
-                &ldquo;Remember Allah often and He will remember you&rdquo;
-              </ThemedText>
-              <ThemedText style={styles.quoteAuthor}>
-                - Hadith
-              </ThemedText>
-            </View>
-          </View>
+            {!split && quote}
+          </ScrollView>
         </KeyboardAvoidingView>
       </LinearGradient>
     </SafeAreaView>
@@ -282,11 +303,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  brandPane: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: 48,
+    padding: 48,
+  },
   keyboardView: {
     flex: 1,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
     padding: 20,
     justifyContent: 'center',
   },

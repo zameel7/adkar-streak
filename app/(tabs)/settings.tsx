@@ -1,3 +1,5 @@
+import { Columns, Panel } from '@/components/Columns';
+import { useLayout } from '@/lib/layout';
 import { ThemedText } from "@/components/ThemedText";
 import ThemeContext from "@/context/ThemeContext";
 import { SHARE_URL } from "@/lib/links";
@@ -102,15 +104,16 @@ const Settings = () => {
   const muted = isDark ? '#9aa0a6' : '#6b7280';
   const hairline = isDark ? '#26262d' : '#ececef';
   const accent = '#2196F3';
+  const { isWide, twoColumns, gutter } = useLayout();
 
   return (
     <View style={{ flex: 1, backgroundColor: surface }}>
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingTop: insets.top + 16,
-          paddingBottom: 100 + insets.bottom,
+          paddingHorizontal: isWide ? gutter(32, twoColumns ? 1120 : 720) : 20,
+          paddingTop: insets.top + (isWide ? 40 : 16),
+          paddingBottom: (isWide ? 32 : 100) + insets.bottom,
         }}
         showsVerticalScrollIndicator={false}
       >
@@ -118,6 +121,8 @@ const Settings = () => {
           Settings
         </ThemedText>
 
+        <Columns
+          left={<Panel>
         <SectionLabel muted={muted}>Appearance</SectionLabel>
         <Row
           icon={theme === 'dark' ? 'moon' : 'sunny'}
@@ -157,8 +162,10 @@ const Settings = () => {
           }
           hairline={hairline}
         />
-
-        <SectionLabel muted={muted} top>Notifications</SectionLabel>
+          </Panel>}
+          right={<>
+          <Panel>
+        <SectionLabel muted={muted} top={!isWide}>Notifications</SectionLabel>
         <Row
           icon="sunny"
           label="Morning Time"
@@ -244,10 +251,10 @@ const Settings = () => {
             />
           </>
         )}
-
+          </Panel>
         {showWidgets && (
-          <>
-            <SectionLabel muted={muted} top>Home screen widgets</SectionLabel>
+          <Panel>
+            <SectionLabel muted={muted} top={!isWide}>Home screen widgets</SectionLabel>
             {WIDGETS.map((w, i) => (
               <Row
                 key={w.kind}
@@ -263,10 +270,10 @@ const Settings = () => {
                 hairline={hairline}
               />
             ))}
-          </>
+          </Panel>
         )}
-
-        <SectionLabel muted={muted} top>Share</SectionLabel>
+          <Panel>
+        <SectionLabel muted={muted} top={!isWide}>Share</SectionLabel>
         <Row
           icon="share-social"
           label="Share Adkar Champ"
@@ -275,6 +282,9 @@ const Settings = () => {
           onPress={onShare}
           trailing={<Ionicons name="chevron-forward" size={18} color={muted} />}
           hairline={hairline}
+        />
+          </Panel>
+          </>}
         />
       </ScrollView>
     </View>
@@ -377,6 +387,7 @@ const IOSPickerModal: React.FC<IOSPickerModalProps> = ({
       visible={visible}
       transparent
       animationType="slide"
+      supportedOrientations={['portrait', 'portrait-upside-down', 'landscape-left', 'landscape-right']}
       onRequestClose={onCancel}
     >
       <TouchableOpacity
@@ -388,7 +399,11 @@ const IOSPickerModal: React.FC<IOSPickerModalProps> = ({
           justifyContent: 'flex-end',
         }}
       >
-        <TouchableOpacity activeOpacity={1} onPress={() => {}}>
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => {}}
+          style={{ width: '100%', maxWidth: 560, alignSelf: 'center' }}
+        >
           <View style={{ backgroundColor: sheetBg, paddingBottom: 24 }}>
             <View
               style={{

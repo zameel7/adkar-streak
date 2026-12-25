@@ -1,3 +1,4 @@
+import { useLayout } from '@/lib/layout';
 import { ThemedText } from '@/components/ThemedText';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -6,7 +7,6 @@ import { router } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import {
   Animated,
-  Dimensions,
   Easing,
   FlatList,
   Image,
@@ -18,8 +18,6 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 
 export const ONBOARDING_KEY = 'onboardingComplete';
 
@@ -65,10 +63,17 @@ const SLIDES: Slide[] = [
 ];
 
 const Illustration: React.FC<{ kind: IllustrationKind }> = ({ kind }) => {
+  const { width, height, isWide, isLandscape } = useLayout();
+  const size = Math.min(width * 0.78, height * 0.5, 320);
+  const wrap = [
+    styles.illoWrap,
+    { width: size, height: size },
+    isWide && { transform: [{ scale: 1.3 }], marginBottom: isLandscape ? 0 : 96 },
+  ];
   switch (kind) {
     case 'welcome':
       return (
-        <View style={styles.illoWrap}>
+        <View style={wrap}>
           <View style={[styles.blob, styles.blobBack]} />
           <View style={styles.iconCircle}>
             <Image
@@ -87,7 +92,7 @@ const Illustration: React.FC<{ kind: IllustrationKind }> = ({ kind }) => {
       );
     case 'cycle':
       return (
-        <View style={styles.illoWrap}>
+        <View style={wrap}>
           <View style={[styles.blob, styles.blobBack]} />
           <View style={styles.iconCircle}>
             <Ionicons name="time-outline" size={84} color="#1976D2" />
@@ -102,7 +107,7 @@ const Illustration: React.FC<{ kind: IllustrationKind }> = ({ kind }) => {
       );
     case 'streak':
       return (
-        <View style={styles.illoWrap}>
+        <View style={wrap}>
           <View style={[styles.blob, styles.blobBack]} />
           <View style={styles.iconCircle}>
             <Ionicons name="flame" size={84} color="#F57C00" />
@@ -117,7 +122,7 @@ const Illustration: React.FC<{ kind: IllustrationKind }> = ({ kind }) => {
       );
     case 'sync':
       return (
-        <View style={styles.illoWrap}>
+        <View style={wrap}>
           <View style={[styles.blob, styles.blobBack]} />
           <View style={styles.iconCircle}>
             <Ionicons name="cloud-done-outline" size={84} color="#388E3C" />
@@ -136,6 +141,10 @@ const Illustration: React.FC<{ kind: IllustrationKind }> = ({ kind }) => {
 export default function OnboardingScreen() {
   const listRef = useRef<FlatList<Slide>>(null);
   const [index, setIndex] = useState(0);
+  const { width, height, isWide, isLandscape } = useLayout();
+  // List items are only as tall as their content; tablets centre in the full height.
+  const [listHeight, setListHeight] = useState(0);
+  const sideBySide = isWide && isLandscape;
   const dotAnim = useRef(new Animated.Value(0)).current;
 
   const finish = async () => {
@@ -164,7 +173,7 @@ export default function OnboardingScreen() {
   };
 
   const onMomentumScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const newIdx = Math.round(e.nativeEvent.contentOffset.x / SCREEN_W);
+    const newIdx = Math.round(e.nativeEvent.contentOffset.x / width);
     if (newIdx !== index) {
       setIndex(newIdx);
       Animated.timing(dotAnim, {
@@ -216,18 +225,38 @@ export default function OnboardingScreen() {
         </View>
 
         <FlatList
+          // Remount on rotation or resize, so the current slide stays in place.
+          key={width}
           ref={listRef}
+          initialScrollIndex={index}
+          getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
           data={SLIDES}
           horizontal
           pagingEnabled
+          onLayout={(e) => setListHeight(e.nativeEvent.layout.height)}
           showsHorizontalScrollIndicator={false}
           keyExtractor={(it) => it.key}
           onMomentumScrollEnd={onMomentumScrollEnd}
           renderItem={({ item }) => (
-            <View style={styles.slide}>
+            <View
+              style={[
+                styles.slide,
+                { width, paddingTop: isWide ? 0 : height * 0.04 },
+                isWide && { justifyContent: 'center', height: listHeight || undefined },
+                sideBySide && { flexDirection: 'row', gap: 120 },
+              ]}
+            >
               <Illustration kind={item.illustration} />
-              <ThemedText style={styles.title}>{item.title}</ThemedText>
-              <ThemedText style={styles.body}>{item.body}</ThemedText>
+              <View style={sideBySide && { width: 460 }}>
+                <ThemedText style={[styles.title, isWide && styles.titleWide, sideBySide && { textAlign: 'left' }]}>
+                  {item.title}
+                </ThemedText>
+                <ThemedText
+                  style={[styles.body, isWide && styles.bodyWide, sideBySide && { textAlign: 'left', paddingHorizontal: 0 }]}
+                >
+                  {item.body}
+                </ThemedText>
+              </View>
             </View>
           )}
         />
@@ -271,15 +300,11 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   slide: {
-    width: SCREEN_W,
     paddingHorizontal: 28,
     alignItems: 'center',
     justifyContent: 'flex-start',
-    paddingTop: SCREEN_H * 0.04,
   },
   illoWrap: {
-    width: Math.min(SCREEN_W * 0.78, 320),
-    height: Math.min(SCREEN_W * 0.78, 320),
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 36,
@@ -330,8 +355,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 8,
   },
+  titleWide: { fontSize: 44, lineHeight: 52 },
+  bodyWide: { fontSize: 21, lineHeight: 32, maxWidth: 560 },
   footer: { paddingHorizontal: 24, paddingBottom: 12, paddingTop: 8 },
   cta: {
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
     flexDirection: 'row',
     backgroundColor: '#FFFFFF',
     paddingVertical: 16,

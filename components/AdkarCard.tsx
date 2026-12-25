@@ -26,18 +26,22 @@ const AdkarCard = ({
     type,
     total,
     height,
+    width,
     setIndex,
     onAdkarCompleted,
     onStreakUpdated,
+    onReadChange,
 }: {
     item: Adkar;
     index: number;
     type: AdkarType;
     total: number;
     height: number;
+    width: number;
     setIndex: (index: number) => void;
     onAdkarCompleted?: () => void;
     onStreakUpdated?: () => void;
+    onReadChange?: () => void;
 }) => {
     const { theme } = useContext(ThemeContext);
     const db = useSQLiteContext();
@@ -79,6 +83,7 @@ const AdkarCard = ({
             const nextRead = !read;
             const progress = await setItemRead(type, index, nextRead);
             setRead(nextRead);
+            onReadChange?.();
 
             if (nextRead && onAdkarCompleted) {
                 onAdkarCompleted();
@@ -92,6 +97,8 @@ const AdkarCard = ({
         }
     };
 
+    // Reading pane of a tablet: larger text, centred in the pane.
+    const isWide = width >= 640;
     const isDark = theme === 'dark';
     const text = isDark ? '#ffffff' : '#111111';
     const muted = isDark ? '#9aa0a6' : '#6b7280';
@@ -103,8 +110,10 @@ const AdkarCard = ({
         <ScrollView
             style={{ flex: 1 }}
             contentContainerStyle={{
-                paddingHorizontal: 24,
-                paddingTop: 16,
+                ...(isWide && { flexGrow: 1, justifyContent: 'center' as const }),
+                // Wide windows leave room for the arrows beside the text.
+                paddingHorizontal: isWide ? Math.max(72, (width - 760) / 2) : 24,
+                paddingTop: isWide ? 32 : 16,
                 // Leave room for the floating counter button (72px + 30 bottom + breathing).
                 paddingBottom: 140,
             }}
@@ -141,7 +150,8 @@ const AdkarCard = ({
             </View>
 
             <ThemedText style={{
-                fontSize: 22,
+                fontSize: isWide ? 28 : 22,
+                lineHeight: isWide ? 36 : undefined,
                 fontWeight: '700',
                 color: text,
                 letterSpacing: -0.3,
@@ -165,8 +175,8 @@ const AdkarCard = ({
                     >
                         {/* Arabic */}
                         <ThemedText style={{
-                            fontSize: 24,
-                            lineHeight: 40,
+                            fontSize: isWide ? 34 : 24,
+                            lineHeight: isWide ? 58 : 40,
                             textAlign: 'center',
                             fontWeight: '500',
                             letterSpacing: 1,
@@ -200,8 +210,8 @@ const AdkarCard = ({
                         {/* Translation */}
                         {translation && item.translation[adkarIndex] ? (
                             <ThemedText style={{
-                                fontSize: 15,
-                                lineHeight: 23,
+                                fontSize: isWide ? 19 : 15,
+                                lineHeight: isWide ? 30 : 23,
                                 textAlign: 'center',
                                 fontStyle: 'italic',
                                 color: muted,

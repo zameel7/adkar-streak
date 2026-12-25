@@ -1,3 +1,5 @@
+import { Columns, Panel } from '@/components/Columns';
+import { useLayout } from '@/lib/layout';
 import { ThemedText } from "@/components/ThemedText";
 import { useAuth } from "@/context/AuthContext";
 import ThemeContext from "@/context/ThemeContext";
@@ -87,6 +89,7 @@ const Profile = () => {
   const subtle = isDark ? '#1a1a20' : '#f4f4f7';
   const hairline = isDark ? '#26262d' : '#ececef';
   const accent = '#2196F3';
+  const { isWide, twoColumns, gutter } = useLayout();
   const danger = '#ef4444';
 
   const initial = (name || user?.email || '?').trim().charAt(0).toUpperCase();
@@ -96,9 +99,9 @@ const Profile = () => {
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingTop: insets.top + 16,
-          paddingBottom: 100 + insets.bottom,
+          paddingHorizontal: isWide ? gutter(32, twoColumns ? 1120 : 720) : 20,
+          paddingTop: insets.top + (isWide ? 40 : 16),
+          paddingBottom: (isWide ? 32 : 100) + insets.bottom,
         }}
         showsVerticalScrollIndicator={false}
       >
@@ -106,6 +109,8 @@ const Profile = () => {
           Profile
         </ThemedText>
 
+        <Columns
+          left={<Panel>
         <View style={{ alignItems: 'center', marginBottom: 32 }}>
           <View style={{
             width: 88,
@@ -162,8 +167,9 @@ const Profile = () => {
             Save
           </ThemedText>
         </TouchableOpacity>
-
-        <SectionLabel muted={muted} top>Cloud Sync</SectionLabel>
+          </Panel>}
+          right={<Panel>
+        <SectionLabel muted={muted} top={!isWide}>Cloud Sync</SectionLabel>
         {user ? (
           <>
             <View style={{
@@ -240,6 +246,8 @@ const Profile = () => {
             </TouchableOpacity>
           </>
         )}
+          </Panel>}
+        />
       </ScrollView>
     </View>
   );

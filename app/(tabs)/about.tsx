@@ -1,3 +1,5 @@
+import { Columns, Panel } from '@/components/Columns';
+import { useLayout } from '@/lib/layout';
 import { ThemedText } from "@/components/ThemedText";
 import ThemeContext from "@/context/ThemeContext";
 import { PRIVACY_POLICY_URL } from "@/lib/links";
@@ -23,6 +25,7 @@ const About = () => {
   const subtle = isDark ? '#1a1a20' : '#f4f4f7';
   const hairline = isDark ? '#26262d' : '#ececef';
   const accent = '#2196F3';
+  const { isWide, twoColumns, gutter } = useLayout();
 
   return (
     <SafeAreaProvider>
@@ -30,9 +33,9 @@ const About = () => {
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{
-            paddingHorizontal: 20,
-            paddingTop: insets.top + 16,
-            paddingBottom: 100 + insets.bottom,
+            paddingHorizontal: isWide ? gutter(32, twoColumns ? 1120 : 720) : 20,
+            paddingTop: insets.top + (isWide ? 40 : 16),
+            paddingBottom: (isWide ? 32 : 100) + insets.bottom,
           }}
           showsVerticalScrollIndicator={false}
         >
@@ -40,6 +43,8 @@ const About = () => {
             About
           </ThemedText>
 
+          <Columns
+            left={<Panel>
           <View style={{ alignItems: 'center', marginBottom: 32 }}>
             <View style={{
               width: 88,
@@ -77,7 +82,7 @@ const About = () => {
             borderRadius: 18,
             paddingVertical: 22,
             paddingHorizontal: 24,
-            marginBottom: 32,
+            marginBottom: isWide ? 0 : 32,
             alignItems: 'center',
           }}>
             <Ionicons name="heart" size={22} color={accent} style={{ marginBottom: 8 }} />
@@ -85,7 +90,8 @@ const About = () => {
               Jazakallah Khair
             </ThemedText>
           </View>
-
+            </Panel>}
+            right={<Panel>
           <SectionLabel muted={muted}>Connect</SectionLabel>
           <Row
             icon="logo-github"
@@ -106,6 +112,8 @@ const About = () => {
             hairline={hairline}
             onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
             trailing={<Ionicons name="open-outline" size={18} color={muted} />}
+          />
+            </Panel>}
           />
         </ScrollView>
       </View>

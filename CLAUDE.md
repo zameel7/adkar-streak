@@ -45,6 +45,7 @@ RootErrorBoundary
 - `auth.tsx`: email/password sign-in/sign-up, forgot password (email links to `web` `/reset-password`; that URL must be in Supabase Auth → Redirect URLs). `onboarding.tsx`: first-run flow. `pwa.tsx`: single-page home for installed web app.
 
 ### Key directories
+- `lib/layout.ts` (`useLayout`): tablet layout from 700pt window width (follows the window, not the device; iPad rotates and resizes). Tablets get `components/navigation/SideBar`, card columns (`components/Columns.tsx`) and, from 1000pt, the adkar list beside the text (`AdkarList`). Phones keep the bottom pill.
 - `components/`: `AdkarScreen` (carousel screen), `AdkarCard` (single dhikr + completion logic), `glass/` (`GlassView`/`GlassText`), `Themed*` (`ThemedText` merges caller style over the theme color — don't let `style` replace it).
 - `context/`: `AuthContext` (Supabase auth), `ThemeContext`.
 - `hooks/useAdkarLogic.ts`: loads adkar JSON, carousel nav, repeat counter.

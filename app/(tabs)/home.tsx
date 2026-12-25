@@ -1,3 +1,5 @@
+import { Columns, Panel } from '@/components/Columns';
+import { useLayout } from '@/lib/layout';
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "@react-navigation/native";
@@ -478,6 +480,7 @@ const Home = () => {
         }
     };
 
+    const { height, isWide, isLandscape, twoColumns, gutter } = useLayout();
     const isDark = theme === 'dark';
     const surface = isDark ? '#0e0e12' : '#ffffff';
     const text = isDark ? '#ffffff' : '#111111';
@@ -493,6 +496,232 @@ const Home = () => {
         time === 'evening' ? '✅ Evening adkar completed!' :
         '✨ السلام عليكم ورحمة الله';
 
+    const greeting = (
+        <>
+            <View style={{ marginBottom: 28 }}>
+                <ThemedText style={{ fontSize: 14, color: muted, marginBottom: 6, fontWeight: '500' }}>
+                    Assalamu alaikum
+                </ThemedText>
+                <ThemedText style={{ fontSize: isWide ? 42 : 32, lineHeight: isWide ? 50 : undefined, fontWeight: '700', color: text, letterSpacing: -0.5 }}>
+                    {name ? `${timeOfDayGreeting()}, ${name}` : timeOfDayGreeting()}
+                </ThemedText>
+                {!!hijriDate && (
+                    <ThemedText style={{ fontSize: 14, color: muted, marginTop: 6, fontWeight: '500' }}>
+                        {hijriDate}
+                    </ThemedText>
+                )}
+            </View>
+        </>
+    );
+
+    const hero = (
+        <>
+            <ImageBackground
+                source={timeInfo.image}
+                style={{
+                    borderRadius: 24,
+                    marginBottom: 28,
+                    minHeight: isWide ? Math.max(300, height * (isLandscape ? 0.36 : 0.24)) : 168,
+                    overflow: 'hidden',
+                }}
+                imageStyle={{ borderRadius: 24 }}
+            >
+                <LinearGradient
+                    colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.55)']}
+                    style={{ flex: 1, padding: isWide ? 32 : 22, justifyContent: 'space-between' }}
+                >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <View>
+                            <ThemedText style={{ color: 'rgba(255,255,255,0.75)', fontSize: 13, marginBottom: 2, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1 }}>
+                                {timeInfo.timeLeft}
+                            </ThemedText>
+                            <ThemedText style={{ color: '#ffffff', fontSize: 34, fontWeight: '700', letterSpacing: -0.5 }}>
+                                {timeInfo.period}
+                            </ThemedText>
+                        </View>
+                        <Ionicons name={timeInfo.icon as any} size={40} color="rgba(255,255,255,0.9)" />
+                    </View>
+                    <ThemedText style={{ color: 'rgba(255,255,255,0.95)', fontSize: 15, fontWeight: '500' }}>
+                        {statusMessage}
+                    </ThemedText>
+                </LinearGradient>
+            </ImageBackground>
+        </>
+    );
+
+    const streakBlock = (
+        <>
+            <View style={{ marginBottom: isWide ? 0 : 28 }}>
+                <ThemedText style={{ fontSize: 12, color: muted, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 12 }}>
+                    Streak
+                </ThemedText>
+
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 22 }}>
+                    <View style={{
+                        width: 56,
+                        height: 56,
+                        borderRadius: 28,
+                        backgroundColor: accent + '1F',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginRight: 16,
+                    }}>
+                        <Ionicons name="flame" size={28} color={accent} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
+                            <ThemedText style={{ fontSize: 42, fontWeight: '700', color: text, letterSpacing: -1, lineHeight: 46 }}>
+                                {streak}
+                            </ThemedText>
+                            <ThemedText style={{ fontSize: 16, color: muted, fontWeight: '500', marginLeft: 6 }}>
+                                {streak === 1 ? 'day' : 'days'}
+                            </ThemedText>
+                        </View>
+                        <ThemedText style={{ fontSize: 13, color: muted, marginTop: 2 }}>
+                            {streak > 0 ? 'Keep it going' : 'Complete both adkar to start'}
+                        </ThemedText>
+                    </View>
+                </View>
+
+                {/* Week strip */}
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                    {weekData.map((day) => {
+                        const complete = !!day.morning && !!day.evening;
+                        const partial = !complete && (!!day.morning || !!day.evening);
+                        return (
+                            <View key={day.date} style={{ alignItems: 'center', flex: 1 }}>
+                                <ThemedText style={{
+                                    fontSize: isWide ? 13 : 11,
+                                    color: day.isToday ? accent : muted,
+                                    fontWeight: day.isToday ? '700' : '500',
+                                    marginBottom: 8,
+                                    letterSpacing: 0.5,
+                                }}>
+                                    {day.dayName.toUpperCase()}
+                                </ThemedText>
+                                <View style={{
+                                    width: isWide ? 48 : 32,
+                                    height: isWide ? 48 : 32,
+                                    borderRadius: 24,
+                                    borderWidth: complete ? 0 : 1.5,
+                                    borderColor: day.isToday ? accent : hairline,
+                                    backgroundColor: complete ? accent : 'transparent',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    marginBottom: 6,
+                                }}>
+                                    {complete ? (
+                                        <Ionicons name="checkmark" size={isWide ? 24 : 16} color="#ffffff" />
+                                    ) : partial ? (
+                                        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: accent }} />
+                                    ) : null}
+                                </View>
+                                <View style={{ flexDirection: 'row', gap: 3 }}>
+                                    <View style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: day.morning ? accent : hairline }} />
+                                    <View style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: day.evening ? '#1976D2' : hairline }} />
+                                </View>
+                            </View>
+                        );
+                    })}
+                </View>
+            </View>
+        </>
+    );
+
+    const tiles = (
+        <>
+            {(() => {
+                const primary = pickPrimaryPeriod();
+                const morningState: PeriodState =
+                    morningStreak ? 'done' : morningStarted ? 'in_progress' : 'not_started';
+                const eveningState: PeriodState =
+                    eveningStreak ? 'done' : eveningStarted ? 'in_progress' : 'not_started';
+
+                const morningTile = (asPrimary: boolean) =>
+                    asPrimary ? (
+                        <PrimaryAdkarTile
+                            key="m-primary"
+                            period="morning"
+                            state={morningState}
+                            onPress={() => router.push('/morning-adkar')}
+                        />
+                    ) : (
+                        <SecondaryAdkarTile
+                            key="m-secondary"
+                            period="morning"
+                            state={morningState}
+                            startsAt={morningHM}
+                            onPress={() => router.push('/morning-adkar')}
+                            subtle={subtle}
+                            text={text}
+                            muted={muted}
+                            accent={accent}
+                        />
+                    );
+
+                const eveningTile = (asPrimary: boolean) =>
+                    asPrimary ? (
+                        <PrimaryAdkarTile
+                            key="e-primary"
+                            period="evening"
+                            state={eveningState}
+                            onPress={() => router.push('/evening-adkar')}
+                        />
+                    ) : (
+                        <SecondaryAdkarTile
+                            key="e-secondary"
+                            period="evening"
+                            state={eveningState}
+                            startsAt={eveningHM}
+                            onPress={() => router.push('/evening-adkar')}
+                            subtle={subtle}
+                            text={text}
+                            muted={muted}
+                            accent={accent}
+                        />
+                    );
+
+                return (
+                    <View style={{ flexDirection: 'row', gap: isWide ? 20 : 12, marginBottom: isWide ? 20 : 32 }}>
+                        {primary === 'morning'
+                            ? [morningTile(true), eveningTile(false)]
+                            : [eveningTile(true), morningTile(false)]}
+                    </View>
+                );
+            })()}
+        </>
+    );
+
+    const quote = (
+        <>
+            <View style={{
+                backgroundColor: subtle,
+                borderRadius: 20,
+                padding: 24,
+                marginBottom: 16,
+            }}>
+                <Ionicons
+                    name="sparkles"
+                    size={18}
+                    color={accent}
+                    style={{ marginBottom: 12 }}
+                />
+                <ThemedText style={{
+                    fontSize: 17,
+                    lineHeight: 26,
+                    color: text,
+                    fontWeight: '500',
+                    marginBottom: 12,
+                }}>
+                    Remember Allah in times of ease and He will remember you in times of difficulty.
+                </ThemedText>
+                <ThemedText style={{ fontSize: 13, color: muted, fontWeight: '600' }}>
+                    — Prophet Muhammed ﷺ
+                </ThemedText>
+            </View>
+        </>
+    );
+
     return (
         <>
             <SafeAreaProvider>
@@ -500,9 +729,9 @@ const Home = () => {
                     <ScrollView
                         style={{ flex: 1 }}
                         contentContainerStyle={{
-                            paddingHorizontal: 20,
-                            paddingTop: insets.top + 16,
-                            paddingBottom: 100 + insets.bottom,
+                            paddingHorizontal: isWide ? gutter(32, 1180) : 20,
+                            paddingTop: insets.top + (isWide ? 40 : 16),
+                            paddingBottom: (isWide ? 32 : 100) + insets.bottom,
                         }}
                         showsVerticalScrollIndicator={false}
                         refreshControl={
@@ -513,216 +742,24 @@ const Home = () => {
                             />
                         }
                     >
-                        {/* Greeting */}
-                        <View style={{ marginBottom: 28 }}>
-                            <ThemedText style={{ fontSize: 14, color: muted, marginBottom: 6, fontWeight: '500' }}>
-                                Assalamu alaikum
-                            </ThemedText>
-                            <ThemedText style={{ fontSize: 32, fontWeight: '700', color: text, letterSpacing: -0.5 }}>
-                                {name ? `${timeOfDayGreeting()}, ${name}` : timeOfDayGreeting()}
-                            </ThemedText>
-                            {!!hijriDate && (
-                                <ThemedText style={{ fontSize: 14, color: muted, marginTop: 6, fontWeight: '500' }}>
-                                    {hijriDate}
-                                </ThemedText>
-                            )}
-                        </View>
-
-                        {/* Time-of-day hero */}
-                        <ImageBackground
-                            source={timeInfo.image}
-                            style={{
-                                borderRadius: 24,
-                                marginBottom: 28,
-                                minHeight: 168,
-                                overflow: 'hidden',
-                            }}
-                            imageStyle={{ borderRadius: 24 }}
-                        >
-                            <LinearGradient
-                                colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.55)']}
-                                style={{ flex: 1, padding: 22, justifyContent: 'space-between' }}
-                            >
-                                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                    <View>
-                                        <ThemedText style={{ color: 'rgba(255,255,255,0.75)', fontSize: 13, marginBottom: 2, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1 }}>
-                                            {timeInfo.timeLeft}
-                                        </ThemedText>
-                                        <ThemedText style={{ color: '#ffffff', fontSize: 34, fontWeight: '700', letterSpacing: -0.5 }}>
-                                            {timeInfo.period}
-                                        </ThemedText>
-                                    </View>
-                                    <Ionicons name={timeInfo.icon as any} size={40} color="rgba(255,255,255,0.9)" />
-                                </View>
-                                <ThemedText style={{ color: 'rgba(255,255,255,0.95)', fontSize: 15, fontWeight: '500' }}>
-                                    {statusMessage}
-                                </ThemedText>
-                            </LinearGradient>
-                        </ImageBackground>
-
-                        {/* Streak block */}
-                        <View style={{ marginBottom: 28 }}>
-                            <ThemedText style={{ fontSize: 12, color: muted, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 12 }}>
-                                Streak
-                            </ThemedText>
-
-                            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 22 }}>
-                                <View style={{
-                                    width: 56,
-                                    height: 56,
-                                    borderRadius: 28,
-                                    backgroundColor: accent + '1F',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    marginRight: 16,
-                                }}>
-                                    <Ionicons name="flame" size={28} color={accent} />
-                                </View>
-                                <View style={{ flex: 1 }}>
-                                    <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-                                        <ThemedText style={{ fontSize: 42, fontWeight: '700', color: text, letterSpacing: -1, lineHeight: 46 }}>
-                                            {streak}
-                                        </ThemedText>
-                                        <ThemedText style={{ fontSize: 16, color: muted, fontWeight: '500', marginLeft: 6 }}>
-                                            {streak === 1 ? 'day' : 'days'}
-                                        </ThemedText>
-                                    </View>
-                                    <ThemedText style={{ fontSize: 13, color: muted, marginTop: 2 }}>
-                                        {streak > 0 ? 'Keep it going' : 'Complete both adkar to start'}
-                                    </ThemedText>
-                                </View>
-                            </View>
-
-                            {/* Week strip */}
-                            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                                {weekData.map((day) => {
-                                    const complete = !!day.morning && !!day.evening;
-                                    const partial = !complete && (!!day.morning || !!day.evening);
-                                    return (
-                                        <View key={day.date} style={{ alignItems: 'center', flex: 1 }}>
-                                            <ThemedText style={{
-                                                fontSize: 11,
-                                                color: day.isToday ? accent : muted,
-                                                fontWeight: day.isToday ? '700' : '500',
-                                                marginBottom: 8,
-                                                letterSpacing: 0.5,
-                                            }}>
-                                                {day.dayName.toUpperCase()}
-                                            </ThemedText>
-                                            <View style={{
-                                                width: 32,
-                                                height: 32,
-                                                borderRadius: 16,
-                                                borderWidth: complete ? 0 : 1.5,
-                                                borderColor: day.isToday ? accent : hairline,
-                                                backgroundColor: complete ? accent : 'transparent',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                marginBottom: 6,
-                                            }}>
-                                                {complete ? (
-                                                    <Ionicons name="checkmark" size={16} color="#ffffff" />
-                                                ) : partial ? (
-                                                    <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: accent }} />
-                                                ) : null}
-                                            </View>
-                                            <View style={{ flexDirection: 'row', gap: 3 }}>
-                                                <View style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: day.morning ? accent : hairline }} />
-                                                <View style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: day.evening ? '#1976D2' : hairline }} />
-                                            </View>
-                                        </View>
-                                    );
-                                })}
-                            </View>
-                        </View>
-
-                        {/* Action tiles — time-aware bento */}
-                        {(() => {
-                            const primary = pickPrimaryPeriod();
-                            const morningState: PeriodState =
-                                morningStreak ? 'done' : morningStarted ? 'in_progress' : 'not_started';
-                            const eveningState: PeriodState =
-                                eveningStreak ? 'done' : eveningStarted ? 'in_progress' : 'not_started';
-
-                            const morningTile = (asPrimary: boolean) =>
-                                asPrimary ? (
-                                    <PrimaryAdkarTile
-                                        key="m-primary"
-                                        period="morning"
-                                        state={morningState}
-                                        onPress={() => router.push('/morning-adkar')}
-                                    />
-                                ) : (
-                                    <SecondaryAdkarTile
-                                        key="m-secondary"
-                                        period="morning"
-                                        state={morningState}
-                                        startsAt={morningHM}
-                                        onPress={() => router.push('/morning-adkar')}
-                                        subtle={subtle}
-                                        text={text}
-                                        muted={muted}
-                                        accent={accent}
-                                    />
-                                );
-
-                            const eveningTile = (asPrimary: boolean) =>
-                                asPrimary ? (
-                                    <PrimaryAdkarTile
-                                        key="e-primary"
-                                        period="evening"
-                                        state={eveningState}
-                                        onPress={() => router.push('/evening-adkar')}
-                                    />
-                                ) : (
-                                    <SecondaryAdkarTile
-                                        key="e-secondary"
-                                        period="evening"
-                                        state={eveningState}
-                                        startsAt={eveningHM}
-                                        onPress={() => router.push('/evening-adkar')}
-                                        subtle={subtle}
-                                        text={text}
-                                        muted={muted}
-                                        accent={accent}
-                                    />
-                                );
-
-                            return (
-                                <View style={{ flexDirection: 'row', gap: 12, marginBottom: 32 }}>
-                                    {primary === 'morning'
-                                        ? [morningTile(true), eveningTile(false)]
-                                        : [eveningTile(true), morningTile(false)]}
-                                </View>
-                            );
-                        })()}
-
-                        {/* Quote */}
-                        <View style={{
-                            backgroundColor: subtle,
-                            borderRadius: 20,
-                            padding: 24,
-                            marginBottom: 16,
-                        }}>
-                            <Ionicons
-                                name="sparkles"
-                                size={18}
-                                color={accent}
-                                style={{ marginBottom: 12 }}
-                            />
-                            <ThemedText style={{
-                                fontSize: 17,
-                                lineHeight: 26,
-                                color: text,
-                                fontWeight: '500',
-                                marginBottom: 12,
-                            }}>
-                                Remember Allah in times of ease and He will remember you in times of difficulty.
-                            </ThemedText>
-                            <ThemedText style={{ fontSize: 13, color: muted, fontWeight: '600' }}>
-                                — Prophet Muhammed ﷺ
-                            </ThemedText>
-                        </View>
+                        {!isWide ? (
+                            <>{greeting}{hero}{streakBlock}{tiles}{quote}</>
+                        ) : twoColumns && isLandscape ? (
+                            <>
+                                {greeting}
+                                <Columns
+                                    leftFlex={1.5}
+                                    left={<View>{hero}{tiles}</View>}
+                                    right={<><Panel>{streakBlock}</Panel>{quote}</>}
+                                />
+                            </>
+                        ) : (
+                            <>
+                                {greeting}{hero}{tiles}
+                                <Panel style={{ marginBottom: 20 }}>{streakBlock}</Panel>
+                                {quote}
+                            </>
+                        )}
                     </ScrollView>
                 </View>
             </SafeAreaProvider>
@@ -762,6 +799,7 @@ const PrimaryAdkarTile: React.FC<{
     state: PeriodState;
     onPress: () => void;
 }> = ({ period, state, onPress }) => {
+    const { height, isWide } = useLayout();
     const meta = PERIOD_META[period];
     const cta = primaryCta(state);
     const isDone = state === 'done';
@@ -771,7 +809,7 @@ const PrimaryAdkarTile: React.FC<{
             activeOpacity={0.88}
             style={{
                 flex: 1.7,
-                height: 184,
+                height: isWide ? Math.max(260, height * 0.24) : 184,
                 borderRadius: 22,
                 overflow: 'hidden',
                 backgroundColor: meta.bg,
@@ -860,6 +898,7 @@ const SecondaryAdkarTile: React.FC<{
     muted: string;
     accent: string;
 }> = ({ period, state, startsAt, onPress, subtle, text, muted, accent }) => {
+    const { height, isWide } = useLayout();
     const meta = PERIOD_META[period];
     const caption =
         state === 'done' ? 'Completed' :
@@ -871,7 +910,7 @@ const SecondaryAdkarTile: React.FC<{
             activeOpacity={0.7}
             style={{
                 flex: 1,
-                height: 184,
+                height: isWide ? Math.max(260, height * 0.24) : 184,
                 borderRadius: 22,
                 backgroundColor: subtle,
                 padding: 16,

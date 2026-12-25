@@ -6,5 +6,6 @@ export const PRIVACY_POLICY_URL = `${WEBSITE_URL}/privacy`;
 const PLAY_STORE_URL =
     "https://play.google.com/store/apps/details?id=com.zameel7.adkarstreak";
 
-// TODO: use the App Store link on iOS once the listing has an id.
-export const SHARE_URL = Platform.OS === "ios" ? WEBSITE_URL : PLAY_STORE_URL;
+const APP_STORE_URL = "https://apps.apple.com/app/id6851937934";
+
+export const SHARE_URL = Platform.OS === "ios" ? APP_STORE_URL : PLAY_STORE_URL;

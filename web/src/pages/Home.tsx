@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Sky from '../components/Sky'
 import morningData from '../data/morning.json'
-import { PLAY_STORE_URL } from '../lib/links'
+import { IOS_LABEL, IOS_URL, PLAY_STORE_URL } from '../lib/links'
 import { currentPeriod, type Period } from '../lib/period'
 import './Home.css'
 
@@ -95,6 +95,9 @@ export default function Home() {
               <a href={PLAY_STORE_URL} className="btn btn-light" target="_blank" rel="noopener noreferrer">
                 Get it on Google Play
               </a>
+              <a href={IOS_URL} className="btn btn-light" target="_blank" rel="noopener noreferrer">
+                {IOS_LABEL}
+              </a>
               <Link to={`/${period}`} className="btn btn-outline">
                 Read {period} adkar here
               </Link>
@@ -155,9 +158,14 @@ export default function Home() {
             .
           </li>
         </ul>
-        <a href={PLAY_STORE_URL} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
-          Get it on Google Play
-        </a>
+        <div className="plain-actions">
+          <a href={PLAY_STORE_URL} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
+            Get it on Google Play
+          </a>
+          <a href={IOS_URL} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
+            {IOS_LABEL}
+          </a>
+        </div>
       </section>
     </div>
   )

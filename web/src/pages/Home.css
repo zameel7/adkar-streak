@@ -37,10 +37,14 @@
   color: rgba(255, 255, 255, 0.92);
 }
 
-.hero-actions {
+.hero-actions,
+.plain-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+.hero-actions {
   margin-top: 34px;
 }
 
@@ -334,7 +338,8 @@
 }
 
 @media (max-width: 480px) {
-  .hero-actions .btn {
+  .hero-actions .btn,
+  .plain-actions .btn {
     width: 100%;
   }
 }

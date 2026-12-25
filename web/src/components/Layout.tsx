@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { PLAY_STORE_URL } from '../lib/links'
+import { IOS_LABEL, IOS_URL, PLAY_STORE_URL } from '../lib/links'
 import './Layout.css'
 
 interface LayoutProps {
@@ -53,6 +53,7 @@ export default function Layout({ children, pwa = false }: LayoutProps) {
           <div className="footer-container">
             <div className="footer-links">
               <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">Google Play</a>
+              <a href={IOS_URL} target="_blank" rel="noopener noreferrer">{IOS_LABEL}</a>
               <a href="https://github.com/zameel7/adkar-streak" target="_blank" rel="noopener noreferrer">GitHub</a>
               <a href="https://www.buymeacoffee.com/zameel7" target="_blank" rel="noopener noreferrer">
                 Support the project

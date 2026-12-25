@@ -1,5 +1,6 @@
-# Captures the app's screens in an iPhone 17 Pro Max simulator (1320 x 2868, the App Store's 6.9-inch size) with sample
-# progress. Run by hand; the pictures are under the run's Artifacts. tools/store-shots frames them for the store.
+# Captures the app's screens with sample progress in two simulators: iPhone 17 Pro Max (1320 x 2868, the App Store's
+# 6.9-inch size) and a 13-inch iPad Pro (2064 x 2752). Run by hand; the pictures are under the run's Artifacts, in the
+# folders iphone and ipad. tools/store-shots frames them for the store.
 name: iOS screenshots
 
 on:
@@ -54,25 +55,30 @@ jobs:
 
       - name: Capture
         run: |
-          root="$PWD"; out="$RUNNER_TEMP/shots"; mkdir -p "$out"
-          dev=$(xcrun simctl list devices available -j | node -e '
-            const d = Object.values(JSON.parse(require("fs").readFileSync(0, "utf8")).devices).flat();
-            console.log(d.find((x) => x.name === "iPhone 17 Pro Max").udid)')
-          xcrun simctl boot "$dev"
-          xcrun simctl bootstatus "$dev" -b > /dev/null
-          xcrun simctl status_bar "$dev" override --time 9:41 --batteryState charged --batteryLevel 100 \
-            --wifiBars 3 --cellularMode active --cellularBars 4
-          xcrun simctl install "$dev" build/Build/Products/Release-iphonesimulator/AdkarChamp.app
-          xcrun simctl launch "$dev" "$BUNDLE_ID"; sleep 20
-          cd "$out"
-          for theme in light dark; do
-            xcrun simctl terminate "$dev" "$BUNDLE_ID" || true; sleep 2
-            node "$root/tools/store-shots/seed.mjs" "$(xcrun simctl get_app_container "$dev" "$BUNDLE_ID" data)" $theme
-            xcrun simctl ui "$dev" appearance $theme
-            maestro --device "$dev" test "$root/tools/store-shots/flows/$theme.yaml" \
-              || { xcrun simctl io "$dev" screenshot "failed-$theme.png"; failed=1; }
-          done
-          ls -la; [ -z "$failed" ]
+          root="$PWD"; failed=
+          capture() { # folder, simulator name pattern
+            out="$RUNNER_TEMP/shots/$1"; mkdir -p "$out"; cd "$out"
+            dev=$(xcrun simctl list devices available -j | PATTERN="$2" node -e '
+              const d = Object.values(JSON.parse(require("fs").readFileSync(0, "utf8")).devices).flat();
+              console.log(d.find((x) => new RegExp(process.env.PATTERN).test(x.name)).udid)')
+            xcrun simctl boot "$dev"
+            xcrun simctl bootstatus "$dev" -b > /dev/null
+            xcrun simctl status_bar "$dev" override --time 9:41 --batteryState charged --batteryLevel 100 \
+              --wifiBars 3 --cellularMode active --cellularBars 4
+            xcrun simctl install "$dev" "$root/build/Build/Products/Release-iphonesimulator/AdkarChamp.app"
+            xcrun simctl launch "$dev" "$BUNDLE_ID"; sleep 20
+            for theme in light dark; do
+              xcrun simctl terminate "$dev" "$BUNDLE_ID" || true; sleep 2
+              node "$root/tools/store-shots/seed.mjs" "$(xcrun simctl get_app_container "$dev" "$BUNDLE_ID" data)" $theme
+              xcrun simctl ui "$dev" appearance $theme
+              maestro --device "$dev" test "$root/tools/store-shots/flows/$theme.yaml" \
+                || { xcrun simctl io "$dev" screenshot "failed-$theme.png"; failed=1; }
+            done
+            ls -la; xcrun simctl shutdown "$dev"
+          }
+          capture iphone '^iPhone 17 Pro Max$'
+          capture ipad '^iPad Pro 13-inch'
+          [ -z "$failed" ]
 
       - uses: actions/upload-artifact@v4
         if: always()

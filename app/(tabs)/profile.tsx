@@ -11,7 +11,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const Profile = () => {
   const [name, setName] = useState<string>("");
   const { theme } = useContext(ThemeContext);
-  const { signOut, user } = useAuth();
+  const { signOut, deleteAccount, user } = useAuth();
+  const [deleting, setDeleting] = useState(false);
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -41,6 +42,29 @@ const Profile = () => {
             await signOut?.();
           },
         },
+      ]
+    );
+  };
+
+  const runDeleteAccount = async () => {
+    if (!deleteAccount) return;
+    setDeleting(true);
+    const { error } = await deleteAccount();
+    setDeleting(false);
+    if (error) {
+      Alert.alert("Couldn't delete account", error.message ?? "Please try again.");
+    } else {
+      Alert.alert("Account deleted", "Your account and cloud data have been deleted.");
+    }
+  };
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      "Delete account?",
+      "This permanently deletes your account and the streak data stored in the cloud. It cannot be undone. The history on this device stays.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete Account", style: "destructive", onPress: runDeleteAccount },
       ]
     );
   };
@@ -178,6 +202,17 @@ const Profile = () => {
               <Ionicons name="log-out-outline" size={18} color={danger} style={{ marginRight: 8 }} />
               <ThemedText style={{ color: danger, fontSize: 15, fontWeight: '700' }}>
                 Sign Out
+              </ThemedText>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleDeleteAccount}
+              disabled={deleting}
+              activeOpacity={0.6}
+              accessibilityRole="button"
+              style={{ paddingVertical: 16, alignItems: 'center', opacity: deleting ? 0.5 : 1 }}
+            >
+              <ThemedText style={{ color: danger, fontSize: 14, fontWeight: '500' }}>
+                {deleting ? 'Deleting account…' : 'Delete Account'}
               </ThemedText>
             </TouchableOpacity>
           </>

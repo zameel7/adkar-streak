@@ -1,6 +1,7 @@
 import { Session, User } from '@supabase/supabase-js'
 import React, { createContext, PropsWithChildren, useEffect, useState } from 'react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { forgetSyncOwner } from '../lib/sync'
 
 const SUPABASE_NOT_CONFIGURED_ERROR = {
   name: 'SupabaseNotConfigured',
@@ -19,6 +20,7 @@ type AuthProps = {
   signIn?: (email: string, password: string) => Promise<{ error: any }>
   signUp?: (email: string, password: string) => Promise<{ error: any; needsConfirmation?: boolean }>
   signOut?: () => Promise<void>
+  deleteAccount?: () => Promise<{ error: any }>
   resetPassword?: (email: string) => Promise<{ error: any }>
   loading?: boolean
 }
@@ -179,6 +181,28 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     }
   }
 
+  // Deletes the login and its cloud data (supabase/delete-account.sql).
+  // History on this device is kept, as when signing out.
+  const deleteAccount = async () => {
+    if (!isSupabaseConfigured) return { error: SUPABASE_NOT_CONFIGURED_ERROR }
+    setLoading(true)
+    try {
+      const { error } = await withTimeout(Promise.resolve(supabase.rpc('delete_account')))
+      if (error) return { error }
+
+      // The account is gone: from here on, only local cleanup is left.
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
+      setSession(null)
+      setUser(null)
+      await forgetSyncOwner().catch((e) => console.warn('Could not clear sync owner:', e))
+      return { error: null }
+    } catch (e: any) {
+      return { error: e }
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const value = {
     user,
     session,
@@ -186,6 +210,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     signIn,
     signUp,
     signOut,
+    deleteAccount,
     resetPassword,
     loading,
   }

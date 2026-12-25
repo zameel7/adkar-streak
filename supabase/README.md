@@ -6,6 +6,7 @@ This folder contains all the SQL scripts needed to set up your Adkar Champ datab
 
 - `schema.sql` - Complete database schema with tables, policies, triggers, and functions
 - `apply-rls-policies.sql` - Script to add missing DELETE policies (safe to run multiple times)
+- `delete-account.sql` - Adds the `delete_account()` function used by in-app and web account deletion (safe to run multiple times)
 
 ## How to Apply
 
@@ -83,6 +84,7 @@ All tables have RLS enabled with policies for:
 ### Functions & Triggers
 
 - `handle_new_user()` - Automatically creates user preferences on signup
+- `delete_account()` - Deletes the calling user's login; their rows cascade
 - `update_updated_at_column()` - Automatically updates timestamps
 - Triggers for both functions on appropriate tables
 

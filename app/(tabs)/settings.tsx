@@ -1,5 +1,6 @@
 import { ThemedText } from "@/components/ThemedText";
 import ThemeContext from "@/context/ThemeContext";
+import { SHARE_URL } from "@/lib/links";
 import { schedulePushNotification } from "@/lib/notifications";
 import { refreshWidgets } from "@/lib/widget";
 import { canPinWidgets, requestPinWidget, type WidgetKind } from "@/modules/adkar-widget";
@@ -61,8 +62,7 @@ const Settings = () => {
 
   const onShare = () => {
     Share.share({
-      message:
-        "Check out this awesome app! \nhttps://play.google.com/store/apps/details?id=com.zameel7.adkarstreak",
+      message: `Check out this awesome app! \n${SHARE_URL}`,
     });
   };
 

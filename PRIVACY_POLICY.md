@@ -50,7 +50,7 @@ If you enable notifications, the app will send you local reminders at your chose
 
 ## Data Deletion
 
-You have the right to request deletion of your personal data at any time. To delete your account and all associated data, please use the account deletion feature in the app settings or visit our [account deletion page](https://adkarchamp.com/delete-account).
+You have the right to request deletion of your personal data at any time. To delete your account and all associated data, please use Delete Account in the app's Profile tab or visit our [account deletion page](https://adkar.zameel7.me/delete-account).
 
 ## Data Security
 

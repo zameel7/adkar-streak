@@ -25,6 +25,17 @@ export function syncStreaks(db: SQLiteDatabase): Promise<void> {
     return inFlight;
 }
 
+/**
+ * Unlink local history from the account it was synced with. Used after that
+ * account is deleted, so the history kept on this device is adopted by the next
+ * account instead of being replaced. Call once signed out, so no new sync starts.
+ */
+export async function forgetSyncOwner(): Promise<void> {
+    // A sync still running would write the owner back when it finishes.
+    await inFlight?.catch(() => {});
+    await AsyncStorage.removeItem(OWNER_KEY);
+}
+
 async function doSync(db: SQLiteDatabase): Promise<void> {
     const { data: sessionData } = await supabase.auth.getSession();
     const userId = sessionData.session?.user.id;

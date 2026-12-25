@@ -82,6 +82,7 @@ RootErrorBoundary
 ## Platform Notes
 - `ios` branch exists for iOS-specific work (LinearGradient requirements); `main` is Android-focused (adaptive icons, notification channels).
 - Builds via EAS (`eas.json`). iOS is pinned to an Xcode 26 image: apps built with Xcode 27 crash at launch without the UIKit scene life cycle, which needs Expo SDK 57+ (`ios.enableSceneSupport` in expo-build-properties).
+- iOS builds run on GitHub Actions (`.github/workflows/ios-build.yml`, by hand): `simulator-check` needs no Apple secrets, `app-store` signs and uploads to App Store Connect. The workflow header lists the secrets.
 - Account deletion (Profile tab and web `/delete-account`) calls the `delete_account()` Postgres function in `supabase/delete-account.sql`.
 - OTA updates via `expo-updates` (EAS Update). `runtimeVersion` policy `appVersion`, so bump `version` in app.json for native changes. Channels: development / preview / production. Publish: `npm run update:prod -- -m "..."` (or `update:preview`); the scripts pass `--environment` so EAS env vars (Supabase keys) are bundled. Only builds ≥ 4.2.0 (59) have expo-updates.
 

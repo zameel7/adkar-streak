@@ -93,6 +93,6 @@ export async function registerForPushNotificationsAsync(): Promise<PermissionSta
         return finalStatus;
     }
 
-    alert("Must use physical device for Push Notifications");
+    // Simulators and emulators: skip reminders quietly.
     return "denied";
 }

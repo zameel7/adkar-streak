@@ -1,0 +1,28 @@
+appId: com.zameel7.adkarstreak
+---
+- launchApp:
+    stopApp: true
+- waitForAnimationToEnd:
+    timeout: 8000
+- extendedWaitUntil:
+    visible: ".*Yusuf.*"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: home-light
+- tapOn: ".*Settings.*"
+- waitForAnimationToEnd
+- takeScreenshot: settings-light
+- openLink: adkarchamp://morning
+- tapOn:
+    text: "Open"
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: morning-1
+- swipe:
+    direction: LEFT
+- waitForAnimationToEnd
+- takeScreenshot: morning-2
+- swipe:
+    direction: LEFT
+- waitForAnimationToEnd
+- takeScreenshot: morning-3

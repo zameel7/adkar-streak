@@ -1,0 +1,82 @@
+# Captures the app's screens in an iPhone 17 Pro Max simulator (1320 x 2868, the App Store's 6.9-inch size) with sample
+# progress. Run by hand; the pictures are under the run's Artifacts. tools/store-shots frames them for the store.
+name: iOS screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BUNDLE_ID: com.zameel7.adkarstreak
+  DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+  MAESTRO_CLI_NO_ANALYTICS: "1"
+
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # The home screen greets by the clock: make it 9 in the morning here.
+      - name: Set the clock's time zone
+        run: |
+          off=$(( (9 - 10#$(date -u +%H) + 36) % 24 - 12 ))
+          if [ $off -ge 0 ]; then zone="Etc/GMT-$off"; else zone="Etc/GMT+$(( -off ))"; fi
+          sudo ln -sf "/var/db/timezone/zoneinfo/$zone" /etc/localtime
+          date
+
+      - run: npm ci
+      - run: npx expo prebuild -p ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/AdkarChamp.xcworkspace -scheme AdkarChamp -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build | tail -n 60
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Capture
+        run: |
+          root="$PWD"; out="$RUNNER_TEMP/shots"; mkdir -p "$out"
+          dev=$(xcrun simctl list devices available -j | node -e '
+            const d = Object.values(JSON.parse(require("fs").readFileSync(0, "utf8")).devices).flat();
+            console.log(d.find((x) => x.name === "iPhone 17 Pro Max").udid)')
+          xcrun simctl boot "$dev"
+          xcrun simctl bootstatus "$dev" -b > /dev/null
+          xcrun simctl status_bar "$dev" override --time 9:41 --batteryState charged --batteryLevel 100 \
+            --wifiBars 3 --cellularMode active --cellularBars 4
+          xcrun simctl install "$dev" build/Build/Products/Release-iphonesimulator/AdkarChamp.app
+          xcrun simctl launch "$dev" "$BUNDLE_ID"; sleep 20
+          cd "$out"
+          for theme in light dark; do
+            xcrun simctl terminate "$dev" "$BUNDLE_ID" || true; sleep 2
+            node "$root/tools/store-shots/seed.mjs" "$(xcrun simctl get_app_container "$dev" "$BUNDLE_ID" data)" $theme
+            xcrun simctl ui "$dev" appearance $theme
+            maestro --device "$dev" test "$root/tools/store-shots/flows/$theme.yaml" \
+              || { xcrun simctl io "$dev" screenshot "failed-$theme.png"; failed=1; }
+          done
+          ls -la; [ -z "$failed" ]
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: ${{ runner.temp }}/shots
+          retention-days: 7

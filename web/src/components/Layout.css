@@ -1,4 +1,5 @@
 .layout {
+  position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -77,12 +78,30 @@
   flex: 1;
 }
 
+/* Transparent, on top of the sky that opens the page */
+.nav-over-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 0;
+}
+
+.nav-over-sky .logo,
+.nav-over-sky .nav-links a {
+  color: #fff;
+}
+
+.nav-over-sky .nav-links a:hover,
+.nav-over-sky .nav-links a.active {
+  background: rgba(255, 255, 255, 0.18);
+}
+
 /* ----- Footer ----- */
 .footer {
-  border-top: 1px solid var(--hairline);
-  background: var(--bg);
-  padding: 32px 0 40px;
-  margin-top: 80px;
+  background: var(--night);
+  padding: 48px 0 56px;
 }
 
 .footer-container {
@@ -90,38 +109,30 @@
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  justify-content: space-between;
   align-items: center;
-  text-align: center;
+  font-size: 0.92rem;
 }
 
-.footer-container p {
-  color: var(--text-muted);
-  font-size: 13px;
+.footer p {
+  color: #c9bdf0;
 }
 
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
-  justify-content: center;
-  align-items: center;
-  color: var(--text-faint);
-  font-size: 13px;
+  gap: 10px 26px;
 }
 
 .footer-links a {
-  color: var(--text-muted);
-  transition: color 0.15s ease;
+  color: #fff;
 }
 
 .footer-links a:hover {
-  color: var(--text);
-}
-
-.footer-links span {
-  color: var(--text-faint);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 @media (max-width: 640px) {
@@ -134,8 +145,8 @@
   }
 
   .nav-links a {
-    padding: 6px 10px;
-    font-size: 13px;
+    padding: 10px 11px;
+    font-size: 14px;
   }
 
   .logo-text {

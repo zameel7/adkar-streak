@@ -1,153 +1,163 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import Sky from '../components/Sky'
+import morningData from '../data/morning.json'
+import { PLAY_STORE_URL } from '../lib/links'
+import { currentPeriod, type Period } from '../lib/period'
 import './Home.css'
 
+const PERIODS: { value: Period; label: string }[] = [
+  { value: 'morning', label: 'Morning' },
+  { value: 'evening', label: 'Evening' },
+]
+
+// "Protect Yourself From All Harm": short, repeated three times, and part of both sets.
+const DHIKR = morningData['13']
+
+const SCREENS = [
+  {
+    shot: 'morning-2',
+    alt: 'Ayat al-Kursi in the app, in Arabic with its English translation',
+    title: 'Read one dhikr at a time',
+    text: 'All the morning and evening adkar from Hisnul Muslim, in Arabic with an English translation you can switch off. The app counts the repetitions and moves on when you finish.',
+  },
+  {
+    shot: 'home-dark',
+    alt: 'The home screen in the dark theme, showing a 23 day streak and the last seven days',
+    title: 'See the days add up',
+    text: 'Finish both sets and the day counts towards your streak. The last seven days are always on the home screen, so you know where you stand.',
+  },
+  {
+    shot: 'settings-light',
+    alt: 'The settings screen with morning and evening reminder times',
+    title: 'Get reminded at your own times',
+    text: 'Pick one time for the morning and one for the evening. Tap the reminder and the right adkar opens.',
+  },
+]
+
+function Phone({ shot, alt, className = '' }: { shot: string; alt: string; className?: string }) {
+  return (
+    <div className={`phone ${className}`}>
+      <img src={`/shots/${shot}.webp`} alt={alt} width={640} height={1390} />
+    </div>
+  )
+}
+
+function DhikrCounter() {
+  const [left, setLeft] = useState(DHIKR.repeatCount)
+  const done = left === 0
+
+  return (
+    <section className="try">
+      <div className="try-inner">
+        <h2>{DHIKR.title}</h2>
+        <p className="try-arabic" dir="rtl" lang="ar">
+          {DHIKR.adkar[0]}
+        </p>
+        <p className="try-translation">{DHIKR.translation[0]}</p>
+        <button
+          type="button"
+          className={`try-counter ${done ? 'is-done' : ''}`}
+          onClick={() => setLeft(done ? DHIKR.repeatCount : left - 1)}
+          aria-label={done ? 'Completed. Start again' : `Count one repetition, ${left} left`}
+        >
+          {done ? (
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          ) : (
+            <span key={left}>{left}</span>
+          )}
+        </button>
+        <p className="try-hint" aria-live="polite">
+          {done ? 'Done. May Allah accept it.' : 'Recite it, then tap. Three times, morning and evening.'}
+        </p>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
+  const [period, setPeriod] = useState<Period>(currentPeriod)
+
   return (
     <div className="home">
-      {/* Hero */}
       <section className="hero">
-        <div className="hero-glow hero-glow-1" aria-hidden="true" />
-        <div className="hero-glow hero-glow-2" aria-hidden="true" />
-
-        <div className="hero-container">
-          <span className="eyebrow">
-            <span className="eyebrow-dot" />
-            Daily Islamic Remembrance
-          </span>
-          <h1 className="hero-title">
-            Remember Allah,
-            <br />
-            <span className="gradient-text">build your streak.</span>
-          </h1>
-          <p className="hero-description">
-            A quiet, focused space for your morning and evening adkar.
-            Authentic supplications from Hisnul Muslim, gentle reminders,
-            and a streak that grows with you.
-          </p>
-          <div className="hero-buttons">
-            <a
-              href="https://play.google.com/store/apps/details?id=com.zameel7.adkarstreak"
-              className="btn btn-primary"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>Get on Google Play</span>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M5 3l5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </a>
-            <a
-              href="https://github.com/zameel7/adkar-streak"
-              className="btn btn-ghost"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View on GitHub
-            </a>
+        <Sky period={period} />
+        <div className="hero-inner">
+          <div className="hero-text">
+            <h1>Remember Allah, morning and evening</h1>
+            <p>
+              Adkar Champ brings you the daily adkar from Hisnul Muslim, reminds you when it is time,
+              and keeps count of the days you finish.
+            </p>
+            <div className="hero-actions">
+              <a href={PLAY_STORE_URL} className="btn btn-light" target="_blank" rel="noopener noreferrer">
+                Get it on Google Play
+              </a>
+              <Link to={`/${period}`} className="btn btn-outline">
+                Read {period} adkar here
+              </Link>
+            </div>
+            <div className="period-switch" role="group" aria-label="Time of day">
+              {PERIODS.map(({ value, label }) => (
+                <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="hero-phone">
+            <Phone
+              shot="home-light"
+              alt="The Adkar Champ home screen with today's adkar and a 23 day streak"
+              className={period === 'morning' ? '' : 'is-hidden'}
+            />
+            <Phone
+              shot="evening-2"
+              alt="An evening dhikr in the app, with its translation and repetition counter"
+              className={period === 'evening' ? '' : 'is-hidden'}
+            />
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section className="features">
-        <div className="features-container">
-          <div className="section-head">
-            <span className="section-eyebrow">What's inside</span>
-            <h2 className="section-title">Built for the daily habit.</h2>
-          </div>
+      <DhikrCounter />
 
-          <div className="features-bento">
-            <article className="bento-card bento-primary">
-              <div className="bento-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.6"/>
-                  <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-                </svg>
-              </div>
-              <h3>Morning &amp; Evening adkar</h3>
-              <p>
-                The full set from Hisnul Muslim, in Arabic with English translation.
-                Read at your own pace, mark each one as done.
-              </p>
-            </article>
-
-            <article className="bento-card">
-              <div className="bento-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 2l1.5 4.5L18 8l-3 3 1 5-4-2-4 2 1-5-3-3 4.5-1.5L12 2z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/>
-                </svg>
-              </div>
-              <h3>Streak tracking</h3>
-              <p>Stay motivated with a streak that resets honestly when you miss a day.</p>
-            </article>
-
-            <article className="bento-card">
-              <div className="bento-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M6 8a6 6 0 0112 0v5l1.5 3h-15L6 13V8z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/>
-                  <path d="M10 19a2 2 0 004 0" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
-                </svg>
-              </div>
-              <h3>Gentle reminders</h3>
-              <p>Customize morning and evening notification times. They nudge, never nag.</p>
-            </article>
-
-            <article className="bento-card">
-              <div className="bento-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"/>
-                </svg>
-              </div>
-              <h3>Light &amp; dark</h3>
-              <p>Comfortable reading at any hour. Theme follows your preference.</p>
-            </article>
-
-            <article className="bento-card">
-              <div className="bento-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6"/>
-                  <path d="M3 12h18M12 3a13 13 0 010 18M12 3a13 13 0 000 18" stroke="currentColor" strokeWidth="1.6"/>
-                </svg>
-              </div>
-              <h3>Arabic &amp; translation</h3>
-              <p>Toggle translations on or off depending on how you prefer to read.</p>
-            </article>
-
-            <article className="bento-card">
-              <div className="bento-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 19V8M10 19V4M16 19v-7M22 19H2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </div>
-              <h3>Progress at a glance</h3>
-              <p>A 7-day strip and streak count keep you in touch with your habit.</p>
-            </article>
-          </div>
-        </div>
+      <section className="screens">
+        {SCREENS.map((screen) => (
+          <article key={screen.shot} className="screen">
+            <div className="screen-shot">
+              <Phone shot={screen.shot} alt={screen.alt} />
+            </div>
+            <div className="screen-text">
+              <h2>{screen.title}</h2>
+              <p>{screen.text}</p>
+            </div>
+          </article>
+        ))}
       </section>
 
-      {/* CTA */}
-      <section className="cta">
-        <div className="cta-container">
-          <h2>Begin today.</h2>
-          <p>A few minutes of remembrance, every morning and every evening.</p>
-          <a
-            href="https://play.google.com/store/apps/details?id=com.zameel7.adkarstreak"
-            className="btn btn-primary btn-large"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Download Now
-          </a>
-          <p className="cta-support">
-            <a
-              href="https://www.buymeacoffee.com/zameel7"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Support the project →
+      <section className="plain">
+        <h2>Free, and yours to keep</h2>
+        <ul>
+          <li>
+            <strong>Works offline.</strong> The adkar are inside the app, so you can read them anywhere.
+          </li>
+          <li>
+            <strong>No account needed.</strong> Sign in only if you want your streak on more than one device.
+          </li>
+          <li>
+            <strong>Open source.</strong> Anyone can{' '}
+            <a href="https://github.com/zameel7/adkar-streak" target="_blank" rel="noopener noreferrer">
+              read the code on GitHub
             </a>
-          </p>
-        </div>
+            .
+          </li>
+        </ul>
+        <a href={PLAY_STORE_URL} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
+          Get it on Google Play
+        </a>
       </section>
     </div>
   )

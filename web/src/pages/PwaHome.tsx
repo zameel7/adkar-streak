@@ -18,7 +18,6 @@ export default function PwaHome() {
             </svg>
           </span>
           <div className="pwa-card-body">
-            <span className="pwa-card-eyebrow">Morning</span>
             <span className="pwa-card-title">Morning Adkar</span>
             <span className="pwa-card-cta">
               Start
@@ -36,7 +35,6 @@ export default function PwaHome() {
             </svg>
           </span>
           <div className="pwa-card-body">
-            <span className="pwa-card-eyebrow">Evening</span>
             <span className="pwa-card-title">Evening Adkar</span>
             <span className="pwa-card-cta">
               Start

@@ -51,11 +51,11 @@
 }
 
 .pwa-card-morning {
-  background: linear-gradient(135deg, #0EA5E9 0%, #0284c7 100%);
+  background: linear-gradient(160deg, #0b4a7e 0%, #1467ae 60%, #2c7fc0 100%);
 }
 
 .pwa-card-evening {
-  background: linear-gradient(135deg, #5B21B6 0%, #4c1d95 100%);
+  background: linear-gradient(160deg, #1b0c46 0%, #34147a 60%, #5a2bb0 100%);
 }
 
 .pwa-card-icon {
@@ -75,14 +75,6 @@
   flex-direction: column;
   gap: 4px;
   flex: 1;
-}
-
-.pwa-card-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
 }
 
 .pwa-card-title {

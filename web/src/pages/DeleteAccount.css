@@ -57,11 +57,8 @@
 }
 
 .info-box h3 {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 600;
   margin-bottom: 12px;
 }
 
@@ -214,17 +211,6 @@
 .btn-danger:hover:not(:disabled) {
   background: var(--danger-strong);
   border-color: var(--danger-strong);
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: #fff !important;
-  border-color: var(--accent);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
 }
 
 .btn-danger:disabled,

@@ -5,7 +5,7 @@
 //   * Stale-while-revalidate for everything else (Vite-hashed assets, JSON, etc.).
 //   * Old caches purged on activate.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `adkar-shell-${VERSION}`;
 const RUNTIME_CACHE = `adkar-runtime-${VERSION}`;
 

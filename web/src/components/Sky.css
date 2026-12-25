@@ -1,0 +1,72 @@
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b4a7e 0%, #1467ae 48%, #3f9ade 74%, #ffdf9e 100%);
+}
+
+.sky-night {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0f0828 0%, #25105c 48%, #4a1f9c 76%, #8a56d6 100%);
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+
+.sky-evening .sky-night {
+  opacity: 1;
+}
+
+.sky-night i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.sky-sun,
+.sky-moon {
+  position: absolute;
+  left: 50%;
+  top: 15%;
+  width: clamp(64px, 8vw, 112px);
+  aspect-ratio: 1;
+  transition: transform 1.1s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s ease;
+}
+
+.sky-sun {
+  border-radius: 50%;
+  background: #ffe9ad;
+  box-shadow: 0 0 70px 26px rgba(255, 226, 150, 0.5), 0 0 240px 110px rgba(255, 220, 140, 0.24);
+}
+
+.sky-morning .sky-moon,
+.sky-evening .sky-sun {
+  transform: translateY(65vh);
+  opacity: 0;
+}
+
+.sky-hills {
+  position: absolute;
+  inset: auto 0 -1px;
+  width: 100%;
+  height: clamp(90px, 17vw, 240px);
+  transition: fill 1.1s ease;
+}
+
+.sky-hills path {
+  transition: fill 1.1s ease;
+}
+
+.sky-morning .sky-hills path:nth-child(1) { fill: #2c7fc0; }
+.sky-morning .sky-hills path:nth-child(2) { fill: #1a5f9b; }
+.sky-morning .sky-hills path:nth-child(3) { fill: #0d416f; }
+.sky-evening .sky-hills path:nth-child(1) { fill: #3a1a80; }
+.sky-evening .sky-hills path:nth-child(2) { fill: #26105a; }
+.sky-evening .sky-hills path:nth-child(3) { fill: #170a3a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sky * {
+    transition: none !important;
+  }
+}

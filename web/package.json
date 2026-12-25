@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/readex-pro": "^5.3.1",
+    "@fontsource/scheherazade-new": "^5.3.1",
     "@supabase/supabase-js": "^2.39.3",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
@@ -22,4 +24,3 @@
     "vite": "^5.0.8"
   }
 }
-

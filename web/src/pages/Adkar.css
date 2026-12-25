@@ -1,53 +1,54 @@
 .adkar-page {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: clamp(48px, 8vw, 88px) 24px clamp(64px, 8vw, 96px);
+  --period-accent: var(--accent-strong);
+  --period-tint: #e3f1fc;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Evening adkar are read at night, so the whole page is dark. */
+.adkar-evening {
+  --bg: #170a3a;
+  --text: #f4efff;
+  --text-muted: #c4b8e6;
+  --hairline: #36236b;
+  --hairline-strong: #5b4596;
+  --period-accent: #c4a6ff;
+  --period-tint: #321c6b;
 }
 
 /* ===== Header ===== */
 .adkar-header {
-  margin-bottom: 56px;
-  --period-accent: var(--accent);
-  --period-tint: var(--accent-tint);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 128px 24px clamp(120px, 18vw, 230px);
+  text-align: center;
 }
 
-.adkar-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px 5px 9px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--hairline);
-  background: var(--bg);
-  font-size: 12px;
+.adkar-header h1 {
+  color: #fff;
+  font-size: clamp(2.4rem, 5.4vw, 3.8rem);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 18px;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
 }
 
-.adkar-eyebrow-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--period-accent);
-  box-shadow: 0 0 0 4px var(--period-tint);
+.adkar-header p {
+  margin-top: 14px;
+  color: #fff;
+  font-size: 1.08rem;
 }
 
-.adkar-title {
-  font-size: clamp(2rem, 4.5vw, 2.75rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  margin-bottom: 8px;
-  color: var(--text);
+.adkar-header .sky-sun,
+.adkar-header .sky-moon {
+  left: 74%;
+  top: 34%;
 }
 
-.adkar-subtitle {
-  color: var(--text-muted);
-  font-size: 15.5px;
-  line-height: 1.6;
-  max-width: 56ch;
+.adkar-body {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 24px 24px clamp(64px, 8vw, 96px);
 }
 
 .adkar-toolbar {
@@ -55,16 +56,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-top: 28px;
-  padding-top: 18px;
-  border-top: 1px solid var(--hairline);
+  min-height: 48px;
 }
 
 .adkar-count {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -114,11 +109,11 @@
 }
 
 .adkar-toggle input:focus-visible + .adkar-toggle-track {
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.25);
+  box-shadow: 0 0 0 3px var(--period-tint);
 }
 
 .adkar-toggle-label {
-  font-size: 13.5px;
+  font-size: 0.95rem;
   font-weight: 500;
   color: var(--text-muted);
 }
@@ -126,21 +121,11 @@
 /* ===== List ===== */
 .adkar-list {
   list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
 }
 
 .adkar-item {
-  padding: 32px 0;
-  border-top: 1px solid var(--hairline);
-}
-
-.adkar-item:first-child {
-  border-top: 0;
-  padding-top: 0;
+  padding: 44px 0;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .adkar-item-meta {
@@ -148,84 +133,65 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
-}
-
-.adkar-item-num {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--text-faint);
-  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  font-size: 0.92rem;
 }
 
 .adkar-item-repeat {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--period-accent, var(--accent-strong));
-  padding: 3px 10px;
+  padding: 4px 14px;
   border-radius: var(--radius-pill);
-  background: var(--period-tint, var(--accent-tint));
+  background: var(--period-tint);
+  color: var(--period-accent);
+  font-weight: 500;
 }
 
 .adkar-item-title {
-  font-size: 1.25rem;
+  margin: 14px 0 20px;
+  font-size: 1.35rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--text);
-  margin-bottom: 18px;
   line-height: 1.35;
 }
 
-.adkar-block {
-  margin-bottom: 18px;
-}
-
-.adkar-block:last-child {
-  margin-bottom: 0;
+.adkar-block + .adkar-block {
+  margin-top: 32px;
 }
 
 .adkar-arabic {
-  font-family: 'Noto Naskh Arabic', 'Amiri', 'Scheherazade New', 'Geeza Pro', serif;
-  font-size: clamp(1.25rem, 2.4vw, 1.55rem);
-  line-height: 2.2;
+  font-family: var(--font-arabic);
+  font-size: clamp(1.7rem, 3.6vw, 2.1rem);
+  line-height: 2.05;
   text-align: right;
-  color: var(--text);
-  margin: 0 0 14px;
-  letter-spacing: 0;
-  /* Slightly bigger on the actual Arabic glyphs */
-  font-feature-settings: 'liga', 'calt';
 }
 
 .adkar-translation {
-  font-size: 15px;
-  line-height: 1.65;
+  margin-top: 14px;
   color: var(--text-muted);
-  font-style: italic;
-  margin: 0;
+  line-height: 1.7;
 }
 
 .adkar-footnote {
-  margin-top: 56px;
-  padding-top: 28px;
-  border-top: 1px solid var(--hairline);
+  padding-top: 40px;
   text-align: center;
   color: var(--text-muted);
-  font-size: 14px;
 }
 
 @media (max-width: 640px) {
-  .adkar-page {
-    padding: 36px 18px 56px;
+  .adkar-header {
+    padding: 104px 24px 170px;
+  }
+
+  .adkar-header .sky-sun,
+  .adkar-header .sky-moon {
+    top: auto;
+    bottom: 74px;
+    left: calc(50% - 32px);
+  }
+
+  .adkar-body {
+    padding: 16px 18px 56px;
   }
 
   .adkar-item {
-    padding: 26px 0;
-  }
-
-  .adkar-arabic {
-    line-height: 2.05;
+    padding: 34px 0;
   }
 }

@@ -1,0 +1,211 @@
+# Builds the iPhone app on GitHub's Macs. Run by hand: Actions → "iOS build" → Run workflow.
+#
+#   simulator-check  Unsigned simulator build. Needs no Apple secret. Opens the app and keeps a screenshot, its log and
+#                    any crash report under the run's Artifacts.
+#   app-store        Signed build, uploaded to App Store Connect (TestFlight first).
+#
+# Secrets (Settings → Secrets and variables → Actions):
+#   EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY   bundled into the app; without them cloud sync is off
+#   app-store only:
+#   IOS_TEAM_ID            Apple Developer team id
+#   IOS_CERT_P12_BASE64    Apple Distribution certificate with its private key (.p12), base64-encoded
+#   IOS_CERT_PASSWORD      password of the .p12
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_BASE64   App Store Connect API key (App Manager or Admin); the .p8 base64-encoded
+name: iOS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: What to build
+        type: choice
+        options:
+          - simulator-check
+          - app-store
+        default: simulator-check
+      build_number:
+        description: App Store build number (must be higher than the last upload for this version)
+        type: string
+        default: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ inputs.kind }}
+  cancel-in-progress: false
+
+env:
+  BUNDLE_ID: com.zameel7.adkarstreak
+  # Not Xcode 27: apps built with it crash at launch without the scene life cycle, which needs Expo SDK 57+.
+  DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+  EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Check the settings
+        env:
+          KIND: ${{ inputs.kind }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          CERT_P12_BASE64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+        run: |
+          xcodebuild -version
+          names="EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY"
+          if [ "$KIND" = app-store ]; then
+            names="$names TEAM_ID CERT_P12_BASE64 CERT_PASSWORD ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_BASE64"
+          fi
+          for v in $names; do
+            if [ -z "${!v}" ]; then echo "::error::Secret for $v is missing (see the top of ios-build.yml)"; exit 1; fi
+          done
+          [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::build_number must be a number"; exit 1; }
+
+      - run: npm ci
+
+      # EAS Build sets the update channel by itself; here it has to be written in, or the app never gets OTA updates.
+      - name: Set the update channel and build number
+        env:
+          KIND: ${{ inputs.kind }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            const channel = process.env.KIND === "app-store" ? "production" : "preview";
+            app.expo.updates.requestHeaders = { "expo-channel-name": channel };
+            app.expo.ios.buildNumber = process.env.BUILD_NUMBER;
+            fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");'
+
+      - name: Generate the iOS project
+        run: npx expo prebuild -p ios --no-install
+
+      - name: Install pods
+        working-directory: ios
+        run: pod install
+
+      - name: Build for the simulator
+        if: inputs.kind == 'simulator-check'
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/AdkarChamp.xcworkspace -scheme AdkarChamp -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tee "$RUNNER_TEMP/build.log" | tail -n 150
+
+      # The Release build, opened as a person would: if it closes by itself, its crash report and log say why.
+      - name: Open the app in a simulator
+        if: inputs.kind == 'simulator-check'
+        run: |
+          out="$RUNNER_TEMP/launch"; mkdir -p "$out"
+          dev=$(xcrun simctl list devices available -j | node -e '
+            const d = Object.values(JSON.parse(require("fs").readFileSync(0, "utf8")).devices).flat();
+            console.log(d.find((x) => /^iPhone/.test(x.name)).udid)')
+          xcrun simctl boot "$dev"
+          xcrun simctl bootstatus "$dev" -b > /dev/null
+          xcrun simctl install "$dev" build/Build/Products/Release-iphonesimulator/AdkarChamp.app
+          xcrun simctl spawn "$dev" log stream --level debug --style compact \
+            --predicate 'process == "AdkarChamp"' > "$out/app.log" 2>&1 &
+          logger=$!
+          xcrun simctl launch "$dev" "$BUNDLE_ID"
+          sleep 45
+          xcrun simctl io "$dev" screenshot "$out/after-45s.png" || true
+          kill $logger || true
+          running=yes
+          xcrun simctl spawn "$dev" launchctl list | grep -q "$BUNDLE_ID" || running=no
+          cp ~/Library/Logs/DiagnosticReports/AdkarChamp* "$out/" 2>/dev/null || true
+          grep -iE "fatal|exception|terminat" "$out/app.log" | tail -n 40 || true
+          if [ "$running" = no ]; then echo "::error::The app closed by itself after launch"; exit 1; fi
+          echo "Still running after 45 s"
+
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.kind == 'simulator-check'
+        with:
+          name: simulator-check
+          path: |
+            ${{ runner.temp }}/launch
+            ${{ runner.temp }}/build.log
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Install the signing certificate and the App Store Connect key
+        if: inputs.kind == 'app-store'
+        env:
+          CERT_P12_BASE64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+        run: |
+          keychain="$RUNNER_TEMP/build.keychain-db"
+          keychain_password=$(openssl rand -hex 16)
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 5400 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          echo "$CERT_P12_BASE64" | base64 -d > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" -P "$CERT_PASSWORD" -A -t cert -f pkcs12
+          rm "$RUNNER_TEMP/cert.p12"
+          security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          echo "$ASC_KEY_BASE64" | base64 -d > "$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+
+      - name: Archive and export the signed app
+        if: inputs.kind == 'app-store'
+        env:
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          key="$HOME/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          xcodebuild -workspace ios/AdkarChamp.xcworkspace -scheme AdkarChamp -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/AdkarChamp.xcarchive" \
+            CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM="$TEAM_ID" -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" archive | tail -n 150
+          # An App Manager key may not use Apple's cloud signing, which an automatic export reaches for, so the export
+          # signs by hand with our certificate and a profile that tools/ios-profiles makes once and then finds again.
+          serial=$(security find-certificate -c "Apple Distribution" -p "$RUNNER_TEMP/build.keychain-db" \
+            | openssl x509 -noout -serial | cut -d= -f2)
+          profile=$(ASC_KEY_PATH="$key" node tools/ios-profiles/index.mjs "$serial" "$BUNDLE_ID" | cut -d= -f2-)
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>$BUNDLE_ID</key><string>$profile</string></dict>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/AdkarChamp.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export"
+
+      # The .ipa is not kept as an artifact: this repository is public, and so are its artifacts.
+      - name: Upload to App Store Connect
+        if: inputs.kind == 'app-store'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcrun altool --upload-app -t ios -f "$RUNNER_TEMP"/export/*.ipa --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Remove the signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/build.keychain-db" 2>/dev/null || true
+          rm -rf "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/export.plist" "$HOME/.appstoreconnect"

@@ -8,8 +8,12 @@
     "scheme": "adkarchamp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.zameel7.adkarstreak"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.zameel7.adkarstreak",
+      "icon": "./assets/images/ios-icon.png",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {

@@ -1,5 +1,6 @@
 import { ThemedText } from "@/components/ThemedText";
 import ThemeContext from "@/context/ThemeContext";
+import { PRIVACY_POLICY_URL } from "@/lib/links";
 import { Ionicons } from "@expo/vector-icons";
 import * as Application from "expo-application";
 import React, { useContext } from "react";
@@ -103,8 +104,8 @@ const About = () => {
             textColor={text}
             accent={accent}
             hairline={hairline}
-            onPress={() => {}}
-            trailing={<Ionicons name="chevron-forward" size={18} color={muted} />}
+            onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
+            trailing={<Ionicons name="open-outline" size={18} color={muted} />}
           />
         </ScrollView>
       </View>

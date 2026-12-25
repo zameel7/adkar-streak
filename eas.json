@@ -10,7 +10,10 @@
       "distribution": "internal",
       "node": "24.3.0",
       "channel": "development",
-      "environment": "development"
+      "environment": "development",
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.0"
+      }
     },
     "preview": {
       "distribution": "internal",
@@ -19,7 +22,10 @@
         "buildType": "apk"
       },
       "channel": "preview",
-      "environment": "preview"
+      "environment": "preview",
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.0"
+      }
     },
     "production": {
       "autoIncrement": true,
@@ -28,7 +34,10 @@
         "image": "latest"
       },
       "channel": "production",
-      "environment": "production"
+      "environment": "production",
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.0"
+      }
     }
   },
   "submit": {

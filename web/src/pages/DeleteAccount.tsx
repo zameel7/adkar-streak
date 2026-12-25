@@ -35,33 +35,22 @@ export default function DeleteAccount() {
         throw new Error('User not found')
       }
 
-      const userId = signInData.user.id
+      // Removes the login; streaks and preferences are deleted with it
+      // (supabase/delete-account.sql).
+      const { error: deleteError } = await supabase.rpc('delete_account')
 
-      // Delete user data from custom tables
-      const { error: deleteStreaksError } = await supabase
-        .from('adkar_streaks')
-        .delete()
-        .eq('user_id', userId)
-
-      if (deleteStreaksError) {
-        console.error('Error deleting streaks:', deleteStreaksError)
+      if (deleteError) {
+        console.error('Error deleting account:', deleteError)
+        await supabase.auth.signOut()
+        throw new Error('Your account could not be deleted. Please try again or contact support.')
       }
 
-      const { error: deletePreferencesError } = await supabase
-        .from('user_preferences')
-        .delete()
-        .eq('user_id', userId)
-
-      if (deletePreferencesError) {
-        console.error('Error deleting preferences:', deletePreferencesError)
-      }
-
-      // Sign out the user
-      await supabase.auth.signOut()
+      // The account no longer exists, so only this browser's session is left to clear.
+      await supabase.auth.signOut({ scope: 'local' })
 
       setMessage({
         type: 'success',
-        text: 'Your account data has been deleted successfully. To complete the account deletion, please contact support or delete your account from the app settings.',
+        text: 'Your account and all its data have been deleted.',
       })
       setEmail('')
       setPassword('')

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-const SITE_URL = 'https://adkar.zameel7.me'
+const SITE_URL = 'https://adkar.manyby.one'
 
 const DEFAULT_TITLE = 'Adkar Champ — Daily Islamic Remembrance'
 const DEFAULT_DESCRIPTION =

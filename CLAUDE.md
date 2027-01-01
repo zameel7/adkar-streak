@@ -41,7 +41,7 @@ RootErrorBoundary
 - `index.tsx`: redirect gate. No `onboardingComplete` → `/onboarding`; `isPWA()` → `/pwa`; else `/(tabs)/home`.
 - `(tabs)/`: `home`, `settings`, `profile`, `about`. Tab bar is a floating glass pill (`expo-blur`, Dimezis backend on Android) — screens keep ~100px + inset bottom padding.
 - `morning-adkar.tsx` / `evening-adkar.tsx`: thin wrappers around `components/AdkarScreen.tsx`.
-- `+native-intent.tsx`: maps incoming links to routes (`/morning` → `/morning-adkar`, `/evening` → `/evening-adkar`; handles `https://adkar.zameel7.me/...`, `adkarchamp://...`, Expo Go `.../--/...`).
+- `+native-intent.tsx`: maps incoming links to routes (`/morning` → `/morning-adkar`, `/evening` → `/evening-adkar`; handles `https://adkar.manyby.one/...`, `adkarchamp://...`, Expo Go `.../--/...`).
 - `auth.tsx`: email/password sign-in/sign-up, forgot password (email links to `web` `/reset-password`; that URL must be in Supabase Auth → Redirect URLs). `onboarding.tsx`: first-run flow. `pwa.tsx`: single-page home for installed web app.
 
 ### Key directories
@@ -52,7 +52,7 @@ RootErrorBoundary
 - `lib/`: `streak.ts` (today's progress + SQLite completion upsert — single source for streak writes), `sync.ts` (`syncStreaks(db)`: two-way OR-merge with Supabase, bulk upsert), `supabase.ts` (client + DB types + AppState token refresh), `notifications.ts`, `date.ts` (`localDateString()` – always use for date keys), `pwa.ts`, `greeting.ts` (time-of-day greeting + Hijri date for home).
 - `assets/adkars/{morning,evening}.json`: adkar content.
 - `supabase/`: Postgres schema + RLS policies.
-- `web/`: Vite + React 18 landing site (privacy policy, account deletion, password reset via Supabase), deployed on Vercel at adkar.zameel7.me. Shares no code with the app.
+- `web/`: Vite + React 18 landing site (privacy policy, account deletion, password reset via Supabase), deployed on Vercel at adkar.manyby.one. Shares no code with the app.
 
 ### Storage layers
 | Layer | Contents |
@@ -77,7 +77,7 @@ RootErrorBoundary
 
 ## Deep links
 - Scheme `adkarchamp` (e.g. `adkarchamp://morning`). Expo Go: `exp://127.0.0.1:8081/--/morning`.
-- Android App Links: `intentFilters` (autoVerify) in app.json for `https://adkar.zameel7.me/morning*` and `/evening*`; verified by `web/public/.well-known/assetlinks.json` (Play app-signing + upload key SHA-256). Must be deployed before a build is installed — Android verifies at install.
+- Android App Links: `intentFilters` (autoVerify) in app.json for `https://adkar.manyby.one/morning*` and `/evening*`; verified by `web/public/.well-known/assetlinks.json` (Play app-signing + upload key SHA-256). Must be deployed before a build is installed — Android verifies at install.
 - Reminder notifications carry `data.url` (`/morning-adkar`, `/evening-adkar`), handled by `useNotificationObserver` in `app/_layout.tsx`.
 
 ## Platform Notes

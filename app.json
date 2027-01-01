@@ -28,6 +28,16 @@
           "data": [
             {
               "scheme": "https",
+              "host": "adkar.manyby.one",
+              "pathPrefix": "/morning"
+            },
+            {
+              "scheme": "https",
+              "host": "adkar.manyby.one",
+              "pathPrefix": "/evening"
+            },
+            {
+              "scheme": "https",
               "host": "adkar.zameel7.me",
               "pathPrefix": "/morning"
             },

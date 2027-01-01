@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 
-export const WEBSITE_URL = "https://adkar.zameel7.me";
+export const WEBSITE_URL = "https://adkar.manyby.one";
 export const PRIVACY_POLICY_URL = `${WEBSITE_URL}/privacy`;
 
 const PLAY_STORE_URL =

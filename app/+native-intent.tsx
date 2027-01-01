@@ -9,7 +9,7 @@ const PATH_MAP: Record<string, string> = {
 };
 
 function toPathname(input: string): string {
-    // Inputs can be full URLs (https://adkar.zameel7.me/morning,
+    // Inputs can be full URLs (https://adkar.manyby.one/morning,
     // adkarchamp://morning, exp://host:8081/--/morning) or bare paths (/morning).
     let path = input;
     const sep = path.indexOf("/--/"); // Expo Go / dev-client separator

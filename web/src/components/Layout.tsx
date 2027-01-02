@@ -22,7 +22,7 @@ const PWA_NAV_ITEMS = [
 export default function Layout({ children, pwa = false }: LayoutProps) {
   const { pathname } = useLocation()
   // These pages open with a sky, which the bar sits on top of.
-  const overSky = pathname === '/morning' || pathname === '/evening' || (pathname === '/' && !pwa)
+  const overSky = pathname === '/morning' || pathname === '/evening' || pathname === '/download' || (pathname === '/' && !pwa)
   const navItems = pwa ? PWA_NAV_ITEMS : NAV_ITEMS
 
   return (

@@ -91,6 +91,7 @@ web/
 ## Routes
 
 - `/` - Landing page
+- `/download` - The one link to share: phones go to their own store (redirects in `vercel.json`), anything else sees both
 - `/privacy` - Privacy policy
 - `/delete-account` - Account deletion page
 

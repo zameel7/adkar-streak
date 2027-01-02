@@ -21,6 +21,11 @@ const PAGE_META: Record<string, PageMeta> = {
     description:
       'Read the evening adkar from Hisnul Muslim in Arabic with English translation and repetition counts.',
   },
+  '/download': {
+    title: 'Get Adkar Champ — Free on iPhone, iPad and Android',
+    description:
+      'Get Adkar Champ, the free morning and evening adkar app: on the App Store for iPhone and iPad, and on Google Play for Android.',
+  },
   '/privacy': {
     title: 'Privacy Policy — Adkar Champ',
     description: 'How Adkar Champ handles your data.',

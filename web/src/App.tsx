@@ -4,6 +4,7 @@ import IOSInstallPrompt from './components/IOSInstallPrompt'
 import Home from './pages/Home'
 import PwaHome from './pages/PwaHome'
 import Adkar from './pages/Adkar'
+import Download from './pages/Download'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import DeleteAccount from './pages/DeleteAccount'
 import ResetPassword from './pages/ResetPassword'
@@ -20,6 +21,7 @@ function App() {
         <Route path="/" element={pwa ? <PwaHome /> : <Home />} />
         <Route path="/morning" element={<Adkar type="morning" />} />
         <Route path="/evening" element={<Adkar type="evening" />} />
+        <Route path="/download" element={<Download />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/delete-account" element={<DeleteAccount />} />
         <Route path="/reset-password" element={<ResetPassword />} />
